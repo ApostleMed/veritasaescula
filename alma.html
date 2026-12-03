@@ -2220,7 +2220,7 @@
                     <a href="index.html#programs">Programs</a>
                     <div class="dropdown-menu">
                         <a href="index.html#programs">All Programs</a>
-                        <a href="index.html#scholarships">Scholarships</a>
+                        <a href="#scholarships">Scholarships</a>
                         <a href="alma.html" aria-current="page">ALMA – A Levels (New)</a>
                         <a href="#foundation">A Level Foundation (AF)</a>
                         <a href="how-to-apply.html">How to Apply</a>
@@ -2767,7 +2767,7 @@
             <nav aria-label="Footer">
                 <ul class="footer-nav">
                     <li><a href="index.html#programs">Programs</a></li>
-                    <li><a href="index.html#scholarships">Scholarships</a></li>
+                    <li><a href="#scholarships">Scholarships</a></li>
                     <li><a href="#alma">ALMA – A Levels for Medical Aspirants</a></li>
                     <li><a href="#a-levels-for-medical-school">A Levels for Medical School</a></li>
                     <li><a href="#foundation">A Level Foundation (AF)</a></li>
@@ -2795,6 +2795,14 @@
             menuToggle.setAttribute('aria-expanded', String(open));
         }
         function toggleMenu() { setMenu(!navLinks.classList.contains('active')); }
+
+        // Arriving from another page with a section in the link (e.g. alma.html#register from
+        // the home page): images and fonts load after the first jump and push the section down,
+        // so jump again once the page has finished loading.
+        window.addEventListener('load', function () {
+            const t = location.hash.length > 1 && document.getElementById(location.hash.slice(1));
+            if (t) t.scrollIntoView({ behavior: 'auto', block: 'start' });
+        });
 
         // Smooth scrolling for in-page links (e.g. #foundation), keeping the hash shareable
         const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');

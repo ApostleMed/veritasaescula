@@ -4,14 +4,14 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Pre-register or apply for a scholarship | Veritas Aescula Institute</title>
-  <meta name="description" content="Pre-register for OSSD, GED, IGCSE O Level or ALMA A Levels at Veritas Aescula Institute, or apply for the 2027 Med Aspirant Discount: USD 5,600 off OSSD tuition for the December 2026 intake.">
+  <meta name="description" content="Pre-register for OSSD, GED, IGCSE O Level or ALMA A Levels at Veritas Aescula Institute. For the ALMA scholarship, book the free diagnostic exam on the ALMA page.">
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="https://veritasaescula.com/apply.html">
 
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://veritasaescula.com/apply.html">
   <meta property="og:title" content="Pre-register or apply for a scholarship | Veritas Aescula Institute">
-  <meta property="og:description" content="Pre-register for OSSD, GED, IGCSE O Level or ALMA A Levels, or apply for the 2027 Med Aspirant Discount.">
+  <meta property="og:description" content="Pre-register for OSSD, GED, IGCSE O Level or ALMA A Levels.">
   <meta property="og:image" content="https://veritasaescula.com/logo.png">
   <meta property="og:site_name" content="Veritas Aescula Institute">
 
@@ -198,14 +198,6 @@
             <small>OSSD, GED, IGCSE O Level or ALMA A Levels</small>
           </span>
         </label>
-        <label class="option">
-          <input type="radio" name="application_type" value="scholarship">
-          <span>
-            <strong>Apply for the 2027 Med Aspirant Discount</strong>
-            <small>USD 5,600 off OSSD tuition, December 2026 intake</small>
-            <small data-mad-left>11 of 11 places left</small>
-          </span>
-        </label>
       </div>
     </fieldset>
 
@@ -369,7 +361,6 @@
   <p class="contact">Questions? Viber <a href="https://viber.click/959797613726" target="_blank" rel="noopener">+95 9 797 613 726</a> or visit <a href="index.html">veritasaescula.com</a></p>
 </main>
 
-<script src="mad-slots.js"></script>
 <script src="form-config.js"></script>
 <script>
   (function () {
@@ -399,8 +390,8 @@
       }
     };
 
-    // mad-slots.js sets the number of places; at 0 the scholarship closes.
-    var madClosed = window.MAD_SLOTS_LEFT != null && Number(window.MAD_SLOTS_LEFT) <= 0;
+    // The 2027 Med Aspirant Discount round has closed; old scholarship links get the notice.
+    var madClosed = true;
     var radios = form.elements.application_type;
     var mode = 'preregister';
 
@@ -430,7 +421,8 @@
     });
 
     if (madClosed) {
-      form.querySelector('input[value=scholarship]').disabled = true;
+      var madRadio = form.querySelector('input[value=scholarship]');
+      if (madRadio) madRadio.disabled = true;
       document.getElementById('mad-closed').hidden = params.get('type') !== 'scholarship';
     }
     setMode(params.get('type'));
