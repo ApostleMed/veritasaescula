@@ -604,6 +604,10 @@
         }
         .unlock-card.open .unlock-status { background:var(--green); color:#fff; }
         .unlock-card.locked .unlock-status { background:var(--slate-bg); color:var(--slate); }
+        .unlock-card.partial { border-color:var(--amber); background:var(--amber-bg); }
+        .unlock-card.partial .unlock-status { background:var(--amber); color:#fff; }
+        .results-note { margin-top:.6rem; font-size:.8rem; color:#7a5410; background:var(--amber-bg); border-radius:8px; padding:.55rem .75rem; }
+        .progress-min { font-size:.72rem; color:var(--text-light); margin-top:.35rem; }
         .unlock-card p { font-size:.76rem; color:var(--text-light); line-height:1.45; }
         .unlock-missing { font-size:.72rem; color:var(--amber); margin-top:.4rem; font-weight:600; }
 
@@ -932,6 +936,7 @@
                                     <span class="progress-count"><span id="progNum">0</span> / <span id="progCap">8</span></span>
                                 </div>
                                 <div class="progress-bar"><div class="progress-fill" id="progFill"></div></div>
+                                <div class="progress-min">Ministry minimum to unlock pathways: <strong id="progMin">4</strong> credits</div>
                             </div>
 
                             <div class="validation" id="validation"></div>
@@ -1782,8 +1787,8 @@ function renderPriorNote() {
   const comp = [P.eng && `${P.eng} English`, P.math && `${P.math} Maths`, P.sci && `${P.sci} Science`].filter(Boolean).join(', ');
   const why = need > P.min
     ? (mode === 'germany'
-        ? ` The Ministry minimum is ${P.min}; Germany asks for 12 courses from Grades 11 and 12.`
-        : ` The Ministry minimum is ${P.min}; the planner uses ${need} so you have six Grade 12 U or M courses for university applications, plus the literacy course.`)
+        ? ` The Ministry minimum is ${P.min}; pathways unlock once you meet it. Germany (DAAD) asks for 12 courses from Grades 11 and 12.`
+        : ` The Ministry minimum is ${P.min}; pathways unlock once you meet it. The planner suggests ${need} so you have six Grade 12 U or M courses with marks for university applications, plus the literacy course.`)
     : '';
   document.getElementById('priorNote').innerHTML =
     `<strong>${P.label}:</strong> up to <strong>${P.eq}</strong> equivalency credits, and at least <strong>${P.min}</strong> credits still to earn` +
@@ -2134,52 +2139,53 @@ function updateProgress() {
   const cap = slots.length, need = needCredits();
   const chosen = slots.filter(Boolean);
   const filled = chosen.length, credits = credOf(chosen);
+  const P = PRIORS[prior];
   document.getElementById('progNum').textContent = fmt(credits);
   document.getElementById('progCap').textContent = need;
   document.getElementById('progFill').style.width = Math.min(100, credits / need * 100) + '%';
+  document.getElementById('progMin').textContent = P.min;
 
   const v = document.getElementById('validation');
   const btn = document.getElementById('btnUnlock');
-  const problems = [];
+  // blockers: what the Ministry needs for the OSSD after PLAR (section 4.3.3 guide).
+  // advice: what the stream and universities recommend; it never locks the pathways.
+  const blockers = [], advice = [];
 
-  currentStream.picks.forEach(group => {
-    const hits = group.filter(c => chosen.includes(c)).length;
-    if (group.length === 1 && hits === 0)
-      problems.push(`Missing required: <strong>${group[0]}</strong> — ${COURSES[group[0]].n}`);
-    if (group.length > 1 && hits === 0)
-      problems.push(`Choose at least one: ${group.map(c => `<strong>${c}</strong>`).join(' or ')}`);
-  });
-  if (credits < need) problems.push(filled < cap
-      ? `Plan ${fmt(need - credits)} more credit${need - credits > 1 ? 's' : ''}: you need at least ${need}`
-      : `All slots are full but you have ${fmt(credits)} of ${need} credits: swap a half-credit course for a full one`);
+  if (credits < P.min) blockers.push(`Plan ${fmt(P.min - credits)} more credit${P.min - credits > 1 ? 's' : ''}: as a ${P.label} student you must earn at least <strong>${P.min}</strong>`);
 
-  // compulsory credits still to earn for this starting point (Ministry guide)
-  const P = PRIORS[prior];
   const count = f => credOf(chosen.filter(f));
   [['English', P.eng, c => /^(ENG|NBE)/.test(c) || c === 'OLC4O'],
    ['Maths', P.math, c => COURSES[c].s === 'math'],
    ['Science', P.sci, c => COURSES[c].s === 'sci']].forEach(([name, min, f]) => {
     const have = count(f);
-    if (have < min) problems.push(`As a ${P.label} student you need at least <strong>${min} ${name}</strong> credit${min > 1 ? 's' : ''}; you have ${fmt(have)}`);
+    if (have < min) blockers.push(`As a ${P.label} student you need at least <strong>${min} ${name}</strong> credit${min > 1 ? 's' : ''}; you have ${fmt(have)}`);
   });
   if (P.fin && !chosen.includes('GLC2O'))
-    problems.push('Add <strong>GLC2O</strong> Career Studies: it covers the financial literacy requirement');
-  if (prior === 12 && count(c => COURSES[c].g >= 11) < 4)
-    problems.push('At least 4 of your credits must be Grade 11 or Grade 12 courses');
+    blockers.push('Add <strong>GLC2O</strong> Career Studies: it covers the financial literacy requirement');
+  if (prior === 12 && count(c => COURSES[c].g >= 11) < P.min)
+    blockers.push(`All ${P.min} of your credits must be Grade 11 or Grade 12 courses`);
 
   // prerequisites must be in the plan, in an earlier term
   chosen.forEach(code => {
     const alts = PREREQ[code];
     if (!alts || !needsPrereq(alts)) return;
     const have = alts.find(a => chosen.includes(a));
-    if (!have) problems.push(`<strong>${code}</strong> needs ${alts.map(a => `<strong>${a}</strong>`).join(' or ')} first`);
-    else if (blockOf(have) >= blockOf(code)) problems.push(`Put <strong>${have}</strong> in an earlier term than <strong>${code}</strong>`);
+    if (!have) blockers.push(`<strong>${code}</strong> needs ${alts.map(a => `<strong>${a}</strong>`).join(' or ')} first`);
+    else if (blockOf(have) >= blockOf(code)) blockers.push(`Put <strong>${have}</strong> in an earlier term than <strong>${code}</strong>`);
   });
 
-  // universities rank applicants on their best 6 Grade 12 U/M courses
+  currentStream.picks.forEach(group => {
+    if (group.some(c => chosen.includes(c))) return;
+    advice.push(group.length === 1
+      ? `Your stream recommends <strong>${group[0]}</strong> ${COURSES[group[0]].n}`
+      : `Your stream recommends one of ${group.map(c => `<strong>${c}</strong>`).join(' or ')}`);
+  });
+  // universities rank applicants on their best 6 Grade 12 U/M courses; PLAR credits carry no marks
   const top6 = chosen.filter(c => COURSES[c].g === 12 && ['U','M'].includes(COURSES[c].l)).length;
-  if (mode !== 'germany' && credits >= need && top6 < 6)
-    problems.push(`Universities use your best <strong>6 U or M courses</strong>; you have ${top6}. Swap an Open, College or Workplace course for a U or M course`);
+  if (mode !== 'germany' && top6 < 6)
+    advice.push(`Universities rank on your best <strong>6 Grade 12 U or M courses</strong>; you have ${top6}. PLAR equivalency credits count toward the 30 credits but carry no marks, so they can't fill these places`);
+  if (credits < need && credits >= P.min)
+    advice.push(`The planner suggests ${need} credits; you have ${fmt(credits)}`);
 
   const checks = mode === 'germany' ? daadChecks(chosen) : [];
   const daadMissing = checks.filter(c => !c.ok).length;
@@ -2188,19 +2194,25 @@ function updateProgress() {
       <ul class="daad-checks">${checks.map(c =>
         `<li class="${c.ok ? 'is-ok' : 'is-miss'}"><span class="tick">${c.ok ? '✓' : '○'}</span><span>${c.text}</span></li>`).join('')}</ul>
       <div class="daad-foot">Also needed: an average of at least 65% across your 6 U courses, and each subject in at least two annual courses.</div>` : '';
+  const list = a => `<ul>${a.slice(0,8).map(p => `<li>${p}</li>`).join('')}</ul>`;
 
   if (filled === 0 && !checks.length) { v.className = 'validation'; btn.disabled = true; return; }
 
-  if (problems.length || daadMissing) {
-    const n = problems.length + daadMissing;
+  if (blockers.length) {
+    const n = blockers.length;
     v.className = 'validation warn show';
-    v.innerHTML = `<strong>⚠ ${n} item${n > 1 ? 's' : ''} to resolve</strong>
-      ${problems.length ? `<ul>${problems.slice(0,8).map(p => `<li>${p}</li>`).join('')}</ul>` : ''}${checklist}`;
+    v.innerHTML = `<strong>⚠ ${n} item${n > 1 ? 's' : ''} to resolve for your OSSD</strong>${list(blockers)}${checklist}`;
     btn.disabled = true;
+  } else if (advice.length || daadMissing) {
+    v.className = 'validation ok show';
+    v.innerHTML = `<strong>✓ Meets the Ministry minimum for your OSSD</strong>
+      ${fmt(credits)} credits earned here + up to ${P.eq} PLAR equivalency credits. Your pathways are unlocked; to open more of them:
+      ${advice.length ? list(advice) : ''}${checklist}`;
+    btn.disabled = false;
   } else {
     v.className = 'validation ok show';
     v.innerHTML = `<strong>✓ Your course plan is complete</strong>
-      All required courses placed and every recommended group covered — ${fmt(credits)} credits, including the literacy requirement.${checklist}`;
+      Ministry requirements met and every recommended group covered — ${fmt(credits)} credits.${checklist}`;
     btn.disabled = false;
   }
 }
@@ -2267,34 +2279,47 @@ function resetBuilder() {
 /* ════════ RESULTS ════════ */
 function showResults() {
   const chosen = slots.filter(Boolean);
+  const top6 = chosen.filter(c => COURSES[c].g === 12 && ['U','M'].includes(COURSES[c].l)).length;
+  const short6 = Math.max(0, 6 - top6);
+  // open: prerequisites planned and 6 U/M courses; partial: prerequisites planned, Top 6 not yet full
   const results = PATHWAYS.map(p => {
     const missAll = p.all.filter(c => !chosen.includes(c));
     const missAny = p.anyOf.filter(g => !g.some(c => chosen.includes(c)));
-    return { ...p, open: missAll.length === 0 && missAny.length === 0, missAll, missAny };
-  }).sort((a, b) => b.open - a.open);
+    const prereqs = missAll.length === 0 && missAny.length === 0;
+    return { ...p, state: !prereqs ? 'locked' : short6 ? 'partial' : 'open', missAll, missAny };
+  });
 
-  // the button only enables once every DAAD check passes, so this card is always open
-  if (mode === 'germany') results.unshift({ icon:'🇩🇪', name:'Germany: direct admission (DAAD)', open:true,
-    where:'Bachelor\'s study in any subject, with at least 65% average across your 6 U courses. Each university decides.' });
+  if (mode === 'germany') {
+    const miss = daadChecks(chosen).filter(c => !c.ok).map(c => c.text);
+    results.unshift({ icon:'🇩🇪', name:'Germany: direct admission (DAAD)', state: miss.length ? 'locked' : 'open', missText: miss,
+      where:'Bachelor\'s study in any subject, with at least 65% average across your 6 U courses. Each university decides.' });
+  }
+  const rank = { open:0, partial:1, locked:2 };
+  results.sort((a, b) => rank[a.state] - rank[b.state]);
 
-  const openCount = results.filter(r => r.open).length;
+  const openCount = results.filter(r => r.state === 'open').length;
+  const partCount = results.filter(r => r.state === 'partial').length;
   document.getElementById('resultsSub').textContent = `Based on the ${chosen.length} courses you selected`;
 
   document.getElementById('resultsSummary').innerHTML =
-    `<strong>${openCount} of ${results.length} university pathways unlocked</strong> with your
-     ${currentStream.name} plan. Your selected courses:
+    `<strong>${openCount} of ${results.length} university pathways unlocked</strong>${partCount ? `, and ${partCount} more with prerequisites met` : ''} with your
+     ${currentStream.name} plan. Your OSSD: ${fmt(credOf(chosen))} credits here + up to ${PRIORS[prior].eq} PLAR equivalency credits.
+     ${short6 ? `<div class="results-note">Universities admit on Grade 12 U and M courses with marks. PLAR equivalency credits complete your 30 credits but carry no marks, so add ${short6} more U or M course${short6 > 1 ? 's' : ''} to fill your Top 6.</div>` : ''}
      <div class="selected-list">${chosen.map(c => `<span class="selected-tag">${c}</span>`).join('')}</div>`;
 
+  const label = { open:'Open', partial:'Prereqs met', locked:'Locked' };
   document.getElementById('unlockGrid').innerHTML = results.map(r => {
-    const missing = r.open ? [] : [...r.missAll, ...r.missAny.map(g => g.join(' or '))];
-    return `<div class="unlock-card ${r.open ? 'open' : 'locked'}">
+    const missing = r.missText || [...r.missAll, ...r.missAny.map(g => g.join(' or '))];
+    const need = r.state === 'locked' ? `Needs: ${missing.join(', ')}`
+      : r.state === 'partial' ? `Add ${short6} more Grade 12 U or M course${short6 > 1 ? 's' : ''} for a full Top 6` : '';
+    return `<div class="unlock-card ${r.state}">
       <div class="unlock-top">
         <span class="unlock-icon">${r.icon}</span>
         <h4>${r.name}</h4>
-        <span class="unlock-status">${r.open ? 'Open' : 'Locked'}</span>
+        <span class="unlock-status">${label[r.state]}</span>
       </div>
       <p>${r.where}</p>
-      ${r.open ? '' : `<div class="unlock-missing">Needs: ${missing.join(', ')}</div>`}
+      ${need ? `<div class="unlock-missing">${need}</div>` : ''}
     </div>`;
   }).join('');
 
