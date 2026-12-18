@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <title>OSSD Course Planner &amp; PLAR Credit Guide | Grade 10, 11 &amp; 12 Courses | Veritas Aescula Institute</title>
-    <meta name="description" content="Plan your OSSD with Grade 10, 11 and 12 courses. See how many credits you still need after PLAR equivalency for Grade 9, Grade 10, Grade 11 (IGCSE, O Level, GED) or more years of study outside Ontario, then build your credit blocks and see which university pathways unlock.">
+    <meta name="description" content="Plan your OSSD with all 530 Ontario Grade 10, 11 and 12 courses, including 77 languages. See how many credits you still need after PLAR equivalency for Grade 9, Grade 10, Grade 11 (IGCSE, O Level, GED) or more years of study outside Ontario, then build your credit blocks and see which university pathways unlock.">
     <meta name="keywords" content="PLAR OSSD, OSSD equivalency credits, how many OSSD credits do I need, OSSD Grade 11 courses, OSSD Grade 10 courses, OSSD course planner, OSSD credits Myanmar, Ontario Secondary School Diploma courses, ENG4U SBI4U SCH4U, OSSD for O Level students, OSSD for GED students, university prerequisite planner Southeast Asia">
     <meta name="author" content="Veritas Aescula Institute">
     <meta name="robots" content="index, follow, max-snippet:-1">
@@ -694,6 +694,13 @@
         .lvl-C { background:#F3EAF6; color:#6B3A82; }
         .lvl-D { background:#E8F0FB; color:#2B5C9E; }
         .lvl-P { background:#FDEEEE; color:#A04040; }
+        .lvl-E { background:#EEF3EA; color:#4D6B3A; }
+        .pool-search {
+            width:100%; box-sizing:border-box; font:inherit; font-size:.85rem; padding:.6rem .8rem; margin:.2rem 0 .7rem;
+            border:1.5px solid var(--beige-mid); border-radius:10px; background:var(--white); color:var(--text-dark);
+        }
+        .pool-search:focus { outline:none; border-color:var(--primary-maroon); }
+        .pool-search-note { font-size:.75rem; color:var(--text-light); margin:.2rem 0 .6rem; }
 
         /* ── PLAR FAQ ───────────────────────────── */
         .faq-list { max-width:900px; }
@@ -909,7 +916,7 @@
                         <div class="panel-head">
                             <h3>📚 Course Pool</h3>
                         </div>
-                        <p class="panel-hint">Tap a course to place it, or drag it into any slot. Drag placed courses between slots to reorder. Recommended groups take one or more. Grade 12 <strong>U</strong> and <strong>M</strong> courses count toward your university Top 6; <strong>O</strong> (Open) courses count toward the diploma only. Grade 11 courses are U, M, <strong>C</strong> (College) or O; Grade 10 courses are <strong>D</strong> (Academic), <strong>P</strong> (Applied) or O.</p>
+                        <p class="panel-hint">Tap a course to place it, or drag it into any slot. Drag placed courses between slots to reorder. Recommended groups take one or more. Grade 12 <strong>U</strong> and <strong>M</strong> courses count toward your university Top 6; <strong>O</strong> (Open) courses count toward the diploma only. <strong>C</strong> (College) and <strong>E</strong> (Workplace) courses also earn credits. Grade 10 courses are <strong>D</strong> (Academic), <strong>P</strong> (Applied) or O. Use the search box to find any of the Ontario courses on offer.</p>
                         <div class="pool-list" id="poolList"></div>
                     </div>
 
@@ -1166,6 +1173,422 @@ const G10 = {
 [[G11, 11], [G10, 10]].forEach(([list, g]) =>
   Object.entries(list).forEach(([k, v]) => { COURSES[k] = { c:1, ...v, g }; }));
 
+/* Every other Grade 10–12 course in the Ministry curriculum documents: [name, subject, grade].
+   The course type is the last letter of the code (U, M, C, E, O, D, P). */
+const EXTRA = {
+  ADA3O:["Drama", "arts", 11],
+  ADA4E:["Drama", "arts", 12],
+  AEA3O:["Exploring & Creating in the Arts", "arts", 11],
+  ALC2O:["Integrated Arts", "arts", 10],
+  AMU3O:["Music", "arts", 11],
+  AMU4E:["Music", "arts", 12],
+  ASM3O:["Media Arts", "arts", 11],
+  ASM4E:["Media Arts", "arts", 12],
+  ATC3O:["Dance", "arts", 11],
+  ATC4E:["Dance", "arts", 12],
+  AVI3O:["Visual Arts", "arts", 11],
+  AVI4E:["Visual Arts", "arts", 12],
+  BAI3E:["Accounting Essentials", "biz", 11],
+  BAN4E:["Accounting for a Small Business", "biz", 12],
+  BBB4E:["International Business Essentials", "biz", 12],
+  BDP3O:["Entrepreneurship: The Enterprising Person", "biz", 11],
+  BDV4C:["Entrepreneurship: Venture Planning in an Electronic Age", "biz", 12],
+  BMX3E:["Marketing: Retail & Service", "biz", 11],
+  BOG4E:["Business Leadership: Becoming a Manager", "biz", 12],
+  BTA3O:["Information & Communication Technology: The Digital Environment", "biz", 11],
+  BTX4C:["Information & Communication Technology: Multimedia Solutions", "biz", 12],
+  BTX4E:["Information & Communication Technology in the Workplace", "biz", 12],
+  CGD3M:["Regional Geography", "cws", 11],
+  CGR4E:["Living in a Sustainable World", "cws", 12],
+  CGT3O:["Introduction to Spatial Technologies", "cws", 11],
+  CGW4C:["World Issues: A Geographic Analysis", "cws", 12],
+  CHE3O:["Origins & Citizenship: The History of a Canadian Ethnic Group", "cws", 11],
+  CHM4E:["Adventures in World History", "cws", 12],
+  CHT3O:["World History since 1900: Global & Regional Interactions", "cws", 11],
+  CHY4C:["World History since the Fifteenth Century", "cws", 12],
+  CIC4E:["Making Personal Economic Choices", "cws", 12],
+  CLN4C:["Legal Studies", "cws", 12],
+  CLU3E:["Understanding Canadian Law in Everyday Life", "cws", 11],
+  ELS2O:["Literacy Skills: Reading & Writing", "eng", 10],
+  ENG3E:["English", "eng", 11],
+  ENG4C:["English", "eng", 12],
+  ENG4E:["English", "eng", 12],
+  EPS3O:["Presentation & Speaking Skills", "eng", 11],
+  ETC3M:["Canadian Literature", "eng", 11],
+  ETS4C:["Studies in Literature", "eng", 12],
+  EWC4C:["The Writer's Craft", "eng", 12],
+  FEF2D:["Extended French", "lang", 10],
+  FEF3U:["Extended French", "lang", 11],
+  FEF4U:["Extended French", "lang", 12],
+  FIF2D:["French Immersion", "lang", 10],
+  FIF2P:["French Immersion", "lang", 10],
+  FIF3O:["French Immersion", "lang", 11],
+  FIF3U:["French Immersion", "lang", 11],
+  FIF4O:["French Immersion", "lang", 12],
+  FIF4U:["French Immersion", "lang", 12],
+  FSF2O:["Core French", "lang", 10],
+  FSF2P:["Core French", "lang", 10],
+  FSF3O:["Core French", "lang", 11],
+  FSF4O:["Core French", "lang", 12],
+  FSF4U:["Core French", "lang", 12],
+  GLD2O:["Discovering the Workplace", "inter", 10],
+  GLE2O:["Learning Strategies 1: Skills for Success in Secondary School", "inter", 10],
+  GLE3O:["Learning Strategies: Skills for Success After Secondary School", "inter", 11],
+  GLN4O:["Navigating the Workplace", "inter", 12],
+  HFA4C:["Nutrition & Health", "soc", 12],
+  HFC3E:["Food & Culture", "soc", 11],
+  HFL4E:["Food & Healthy Living", "soc", 12],
+  HHD3O:["Dynamics of Human Relationships", "soc", 11],
+  HHS4C:["Families in Canada", "soc", 12],
+  HIF2O:["Exploring Family Studies", "soc", 10],
+  HLS3O:["Housing & Home Design", "soc", 11],
+  HNC3C:["Understanding Fashion", "soc", 11],
+  HNL2O:["Clothing", "soc", 10],
+  HPD4C:["Working with School-Age Children & Adolescents", "soc", 12],
+  HPW3C:["Working with Infants & Young Children", "soc", 11],
+  HRF3O:["World Religions & Belief Traditions in Daily Life", "soc", 11],
+  HSE3E:["Equity, Diversity, & Social Justice", "soc", 11],
+  HSG3M:["Gender Studies", "soc", 11],
+  ICS3C:["Introduction to Computer Programming", "comp", 11],
+  ICS4C:["Computer Programming", "comp", 12],
+  IDC3O:["Interdisciplinary Studies", "inter", 11],
+  IDC4O:["Interdisciplinary Studies", "inter", 12],
+  LBABD:["Albanian, Level 1", "lang", 10],
+  LBACU:["Albanian, Level 2", "lang", 11],
+  LBADU:["Albanian, Level 3", "lang", 12],
+  LBBBD:["Bulgarian, Level 1", "lang", 10],
+  LBBCU:["Bulgarian, Level 2", "lang", 11],
+  LBBDU:["Bulgarian, Level 3", "lang", 12],
+  LBCBD:["Croatian, Level 1", "lang", 10],
+  LBCCU:["Croatian, Level 2", "lang", 11],
+  LBCDU:["Croatian, Level 3", "lang", 12],
+  LBGBD:["Greek, Level 1", "lang", 10],
+  LBGCU:["Greek, Level 2", "lang", 11],
+  LBGDU:["Greek, Level 3", "lang", 12],
+  LBJBD:["Maltese, Level 1", "lang", 10],
+  LBJCU:["Maltese, Level 2", "lang", 11],
+  LBJDU:["Maltese, Level 3", "lang", 12],
+  LBMBD:["Macedonian, Level 1", "lang", 10],
+  LBMCU:["Macedonian, Level 2", "lang", 11],
+  LBMDU:["Macedonian, Level 3", "lang", 12],
+  LBOBD:["Bosnian, Level 1", "lang", 10],
+  LBOCU:["Bosnian, Level 2", "lang", 11],
+  LBODU:["Bosnian, Level 3", "lang", 12],
+  LBRBD:["Serbo-Croatian, Level 1", "lang", 10],
+  LBRCU:["Serbo-Croatian, Level 2", "lang", 11],
+  LBRDU:["Serbo-Croatian, Level 3", "lang", 12],
+  LBSBD:["Serbian, Level 1", "lang", 10],
+  LBSCU:["Serbian, Level 2", "lang", 11],
+  LBSDU:["Serbian, Level 3", "lang", 12],
+  LBVBD:["Slovenian, Level 1", "lang", 10],
+  LBVCU:["Slovenian, Level 2", "lang", 11],
+  LBVDU:["Slovenian, Level 3", "lang", 12],
+  LCCBD:["Haitian Creole, Level 1", "lang", 10],
+  LCCCU:["Haitian Creole, Level 2", "lang", 11],
+  LCCDU:["Haitian Creole, Level 3", "lang", 12],
+  LDABD:["Ashanti, Level 1", "lang", 10],
+  LDACU:["Ashanti, Level 2", "lang", 11],
+  LDADU:["Ashanti, Level 3", "lang", 12],
+  LDCBD:["Amharic, Level 1", "lang", 10],
+  LDCCU:["Amharic, Level 2", "lang", 11],
+  LDCDU:["Amharic, Level 3", "lang", 12],
+  LDDBD:["Dinka, Level 1", "lang", 10],
+  LDDCU:["Dinka, Level 2", "lang", 11],
+  LDDDU:["Dinka, Level 3", "lang", 12],
+  LDIBD:["Igbo, Level 1", "lang", 10],
+  LDICU:["Igbo, Level 2", "lang", 11],
+  LDIDU:["Igbo, Level 3", "lang", 12],
+  LDMBD:["Somali, Level 1", "lang", 10],
+  LDMCU:["Somali, Level 2", "lang", 11],
+  LDMDU:["Somali, Level 3", "lang", 12],
+  LDSBD:["Swahili, Level 1", "lang", 10],
+  LDSCU:["Swahili, Level 2", "lang", 11],
+  LDSDU:["Swahili, Level 3", "lang", 12],
+  LDTBD:["Tamazight, Level 1", "lang", 10],
+  LDTCU:["Tamazight, Level 2", "lang", 11],
+  LDTDU:["Tamazight, Level 3", "lang", 12],
+  LDYBD:["Yoruba, Level 1", "lang", 10],
+  LDYCU:["Yoruba, Level 2", "lang", 11],
+  LDYDU:["Yoruba, Level 3", "lang", 12],
+  LIABD:["Malayalam, Level 1", "lang", 10],
+  LIACU:["Malayalam, Level 2", "lang", 11],
+  LIADU:["Malayalam, Level 3", "lang", 12],
+  LIBBD:["Bengali, Level 1", "lang", 10],
+  LIBCU:["Bengali, Level 2", "lang", 11],
+  LIBDU:["Bengali, Level 3", "lang", 12],
+  LIEBD:["Telugu, Level 1", "lang", 10],
+  LIECU:["Telugu, Level 2", "lang", 11],
+  LIEDU:["Telugu, Level 3", "lang", 12],
+  LIGBD:["Gujarati, Level 1", "lang", 10],
+  LIGCU:["Gujarati, Level 2", "lang", 11],
+  LIGDU:["Gujarati, Level 3", "lang", 12],
+  LIHBD:["Hindi, Level 1", "lang", 10],
+  LIHCU:["Hindi, Level 2", "lang", 11],
+  LIHDU:["Hindi, Level 3", "lang", 12],
+  LILBD:["Lisane Dawat, Level 1", "lang", 10],
+  LILCU:["Lisane Dawat, Level 2", "lang", 11],
+  LILDU:["Lisane Dawat, Level 3", "lang", 12],
+  LIMBD:["Marathi, Level 1", "lang", 10],
+  LIMCU:["Marathi, Level 2", "lang", 11],
+  LIMDU:["Marathi, Level 3", "lang", 12],
+  LIPBD:["Punjabi, Level 1", "lang", 10],
+  LIPCU:["Punjabi, Level 2", "lang", 11],
+  LIPDU:["Punjabi, Level 3", "lang", 12],
+  LISBD:["Sinhalese, Level 1", "lang", 10],
+  LISCU:["Sinhalese, Level 2", "lang", 11],
+  LISDU:["Sinhalese, Level 3", "lang", 12],
+  LITBD:["Tamil, Level 1", "lang", 10],
+  LITCU:["Tamil, Level 2", "lang", 11],
+  LITDU:["Tamil, Level 3", "lang", 12],
+  LIUBD:["Urdu, Level 1", "lang", 10],
+  LIUCU:["Urdu, Level 2", "lang", 11],
+  LIUDU:["Urdu, Level 3", "lang", 12],
+  LKBBD:["Mandarin (Simplified Chinese), Level 1", "lang", 10],
+  LKBCU:["Mandarin (Simplified Chinese), Level 2", "lang", 11],
+  LKBDU:["Mandarin (Simplified Chinese), Level 3", "lang", 12],
+  LKCBD:["Cantonese, Level 1", "lang", 10],
+  LKCCU:["Cantonese, Level 2", "lang", 11],
+  LKCDU:["Cantonese, Level 3", "lang", 12],
+  LKJBD:["Japanese, Level 1", "lang", 10],
+  LKJCU:["Japanese, Level 2", "lang", 11],
+  LKJDU:["Japanese, Level 3", "lang", 12],
+  LKKBD:["Korean, Level 1", "lang", 10],
+  LKKCU:["Korean, Level 2", "lang", 11],
+  LKKDU:["Korean, Level 3", "lang", 12],
+  LKMBD:["Mandarin (Traditional Chinese), Level 1", "lang", 10],
+  LKMCU:["Mandarin (Traditional Chinese), Level 2", "lang", 11],
+  LKMDU:["Mandarin (Traditional Chinese), Level 3", "lang", 12],
+  LKNBD:["Nepali, Level 1", "lang", 10],
+  LKNCU:["Nepali, Level 2", "lang", 11],
+  LKNDU:["Nepali, Level 3", "lang", 12],
+  LLDBD:["Danish, Level 1", "lang", 10],
+  LLDCU:["Danish, Level 2", "lang", 11],
+  LLDDU:["Danish, Level 3", "lang", 12],
+  LLEBD:["Estonian, Level 1", "lang", 10],
+  LLECU:["Estonian, Level 2", "lang", 11],
+  LLEDU:["Estonian, Level 3", "lang", 12],
+  LLFBD:["Finnish, Level 1", "lang", 10],
+  LLFCU:["Finnish, Level 2", "lang", 11],
+  LLFDU:["Finnish, Level 3", "lang", 12],
+  LLIBD:["Icelandic, Level 1", "lang", 10],
+  LLICU:["Icelandic, Level 2", "lang", 11],
+  LLIDU:["Icelandic, Level 3", "lang", 12],
+  LLLBD:["Latvian, Level 1", "lang", 10],
+  LLLCU:["Latvian, Level 2", "lang", 11],
+  LLLDU:["Latvian, Level 3", "lang", 12],
+  LLNBD:["Norwegian, Level 1", "lang", 10],
+  LLNCU:["Norwegian, Level 2", "lang", 11],
+  LLNDU:["Norwegian, Level 3", "lang", 12],
+  LLSBD:["Swedish, Level 1", "lang", 10],
+  LLSCU:["Swedish, Level 2", "lang", 11],
+  LLSDU:["Swedish, Level 3", "lang", 12],
+  LLTBD:["Lithuanian, Level 1", "lang", 10],
+  LLTCU:["Lithuanian, Level 2", "lang", 11],
+  LLTDU:["Lithuanian, Level 3", "lang", 12],
+  LNABO:["Cayuga, Level 1", "lang", 10],
+  LNACO:["Cayuga, Level 2", "lang", 11],
+  LNADO:["Cayuga, Level 3", "lang", 12],
+  LNCBO:["Cree, Level 1", "lang", 10],
+  LNCCO:["Cree, Level 2", "lang", 11],
+  LNCDO:["Cree, Level 3", "lang", 12],
+  LNDBO:["Delaware, Level 1", "lang", 10],
+  LNDCO:["Delaware, Level 2", "lang", 11],
+  LNDDO:["Delaware, Level 3", "lang", 12],
+  LNLBO:["Oji-Cree, Level 1", "lang", 10],
+  LNLCO:["Oji-Cree, Level 2", "lang", 11],
+  LNLDO:["Oji-Cree, Level 3", "lang", 12],
+  LNMBO:["Mohawk, Level 1", "lang", 10],
+  LNMCO:["Mohawk, Level 2", "lang", 11],
+  LNMDO:["Mohawk, Level 3", "lang", 12],
+  LNNBO:["Oneida, Level 1", "lang", 10],
+  LNNCO:["Oneida, Level 2", "lang", 11],
+  LNNDO:["Oneida, Level 3", "lang", 12],
+  LNOBO:["Ojibwe, Level 1", "lang", 10],
+  LNOCO:["Ojibwe, Level 2", "lang", 11],
+  LNODO:["Ojibwe, Level 3", "lang", 12],
+  LPBBD:["Bahasa Malaysian, Level 1", "lang", 10],
+  LPBCU:["Bahasa Malaysian, Level 2", "lang", 11],
+  LPBDU:["Bahasa Malaysian, Level 3", "lang", 12],
+  LPDBD:["Burmese, Level 1", "lang", 10],
+  LPDCU:["Burmese, Level 2", "lang", 11],
+  LPDDU:["Burmese, Level 3", "lang", 12],
+  LPHBD:["Hmong, Level 1", "lang", 10],
+  LPHCU:["Hmong, Level 2", "lang", 11],
+  LPHDU:["Hmong, Level 3", "lang", 12],
+  LPIBD:["Karen, Level 1", "lang", 10],
+  LPICU:["Karen, Level 2", "lang", 11],
+  LPIDU:["Karen, Level 3", "lang", 12],
+  LPKBD:["Khmer, Level 1", "lang", 10],
+  LPKCU:["Khmer, Level 2", "lang", 11],
+  LPKDU:["Khmer, Level 3", "lang", 12],
+  LPLBD:["Lao, Level 1", "lang", 10],
+  LPLCU:["Lao, Level 2", "lang", 11],
+  LPLDU:["Lao, Level 3", "lang", 12],
+  LPMBD:["Mien, Level 1", "lang", 10],
+  LPMCU:["Mien, Level 2", "lang", 11],
+  LPMDU:["Mien, Level 3", "lang", 12],
+  LPPBD:["Pilipino, Level 1", "lang", 10],
+  LPPCU:["Pilipino, Level 2", "lang", 11],
+  LPPDU:["Pilipino, Level 3", "lang", 12],
+  LPTBD:["Thai, Level 1", "lang", 10],
+  LPTCU:["Thai, Level 2", "lang", 11],
+  LPTDU:["Thai, Level 3", "lang", 12],
+  LPVBD:["Vietnamese, Level 1", "lang", 10],
+  LPVCU:["Vietnamese, Level 2", "lang", 11],
+  LPVDU:["Vietnamese, Level 3", "lang", 12],
+  LRCBD:["Czech, Level 1", "lang", 10],
+  LRCCU:["Czech, Level 2", "lang", 11],
+  LRCDU:["Czech, Level 3", "lang", 12],
+  LRHBD:["Hungarian, Level 1", "lang", 10],
+  LRHCU:["Hungarian, Level 2", "lang", 11],
+  LRHDU:["Hungarian, Level 3", "lang", 12],
+  LROBD:["Romanian, Level 1", "lang", 10],
+  LROCU:["Romanian, Level 2", "lang", 11],
+  LRODU:["Romanian, Level 3", "lang", 12],
+  LRPBD:["Polish, Level 1", "lang", 10],
+  LRPCU:["Polish, Level 2", "lang", 11],
+  LRPDU:["Polish, Level 3", "lang", 12],
+  LRRBD:["Russian, Level 1", "lang", 10],
+  LRRCU:["Russian, Level 2", "lang", 11],
+  LRRDU:["Russian, Level 3", "lang", 12],
+  LRSBD:["Slovak, Level 1", "lang", 10],
+  LRSCU:["Slovak, Level 2", "lang", 11],
+  LRSDU:["Slovak, Level 3", "lang", 12],
+  LRUBD:["Ukrainian, Level 1", "lang", 10],
+  LRUCU:["Ukrainian, Level 2", "lang", 11],
+  LRUDU:["Ukrainian, Level 3", "lang", 12],
+  LVGBD:["Classical Greek, Level 1", "lang", 10],
+  LVGCU:["Classical Greek, Level 2", "lang", 11],
+  LVGDU:["Classical Greek, Level 3", "lang", 12],
+  LVLBD:["Latin, Level 1", "lang", 10],
+  LVLCU:["Latin, Level 2", "lang", 11],
+  LVLDU:["Latin, Level 3", "lang", 12],
+  LWCBD:["Gaelic, Level 1", "lang", 10],
+  LWCCU:["Gaelic, Level 2", "lang", 11],
+  LWCDU:["Gaelic, Level 3", "lang", 12],
+  LWDBD:["Dutch, Level 1", "lang", 10],
+  LWDCU:["Dutch, Level 2", "lang", 11],
+  LWDDU:["Dutch, Level 3", "lang", 12],
+  LWGBD:["German, Level 1", "lang", 10],
+  LWGCU:["German, Level 2", "lang", 11],
+  LWGDU:["German, Level 3", "lang", 12],
+  LWIBD:["Italian, Level 1", "lang", 10],
+  LWICU:["Italian, Level 2", "lang", 11],
+  LWIDU:["Italian, Level 3", "lang", 12],
+  LWPBD:["Portuguese, Level 1", "lang", 10],
+  LWPCU:["Portuguese, Level 2", "lang", 11],
+  LWPDU:["Portuguese, Level 3", "lang", 12],
+  LWSBD:["Spanish, Level 1", "lang", 10],
+  LWSCU:["Spanish, Level 2", "lang", 11],
+  LWSDU:["Spanish, Level 3", "lang", 12],
+  LWYBD:["Yiddish, Level 1", "lang", 10],
+  LWYCU:["Yiddish, Level 2", "lang", 11],
+  LWYDU:["Yiddish, Level 3", "lang", 12],
+  LYABD:["Arabic, Level 1", "lang", 10],
+  LYACU:["Arabic, Level 2", "lang", 11],
+  LYADU:["Arabic, Level 3", "lang", 12],
+  LYDBD:["Dari, Level 1", "lang", 10],
+  LYDCU:["Dari, Level 2", "lang", 11],
+  LYDDU:["Dari, Level 3", "lang", 12],
+  LYFBD:["Persian (Farsi), Level 1", "lang", 10],
+  LYFCU:["Persian (Farsi), Level 2", "lang", 11],
+  LYFDU:["Persian (Farsi), Level 3", "lang", 12],
+  LYHBD:["Hebrew, Level 1", "lang", 10],
+  LYHCU:["Hebrew, Level 2", "lang", 11],
+  LYHDU:["Hebrew, Level 3", "lang", 12],
+  LYKBD:["Kurdish, Level 1", "lang", 10],
+  LYKCU:["Kurdish, Level 2", "lang", 11],
+  LYKDU:["Kurdish, Level 3", "lang", 12],
+  LYPBD:["Pashto, Level 1", "lang", 10],
+  LYPCU:["Pashto, Level 2", "lang", 11],
+  LYPDU:["Pashto, Level 3", "lang", 12],
+  LYRBD:["Armenian, Level 1", "lang", 10],
+  LYRCU:["Armenian, Level 2", "lang", 11],
+  LYRDU:["Armenian, Level 3", "lang", 12],
+  LYSBD:["Assyrian, Level 1", "lang", 10],
+  LYSCU:["Assyrian, Level 2", "lang", 11],
+  LYSDU:["Assyrian, Level 3", "lang", 12],
+  LYTBD:["Turkish, Level 1", "lang", 10],
+  LYTCU:["Turkish, Level 2", "lang", 11],
+  LYTDU:["Turkish, Level 3", "lang", 12],
+  MAP4C:["Foundations for College Mathematics", "math", 12],
+  MCT4C:["Mathematics for College Technology", "math", 12],
+  MEL3E:["Mathematics for Work & Everyday Life", "math", 11],
+  MEL4E:["Mathematics for Work & Everyday Life", "math", 12],
+  NAC2O:["First Nations, Métis & Inuit in Canada", "fnmi", 10],
+  NBE3C:["English: Understanding Contemporary First Nations, Métis & Inuit Voices", "eng", 11],
+  NBE3E:["English: Understanding Contemporary First Nations, Métis & Inuit Voices", "eng", 11],
+  NBE3U:["English: Understanding Contemporary First Nations, Métis & Inuit Voices", "eng", 11],
+  NBV3C:["World Views & Aspirations of First Nations, Métis & Inuit Communities in Canada", "fnmi", 11],
+  NBV3E:["World Views & Aspirations of First Nations, Métis & Inuit Communities in Canada", "fnmi", 11],
+  NDA3M:["Contemporary First Nations, Métis & Inuit Issues & Perspectives", "fnmi", 11],
+  PAD2O:["Healthy Living & Outdoor Activities", "hpe", 10],
+  PAD3O:["Healthy Living & Outdoor Activities", "hpe", 11],
+  PAD4O:["Healthy Living & Outdoor Activities", "hpe", 12],
+  PAF2O:["Healthy Living & Personal & Fitness Activities", "hpe", 10],
+  PAF3O:["Healthy Living & Personal & Fitness Activities", "hpe", 11],
+  PAF4O:["Healthy Living & Personal & Fitness Activities", "hpe", 12],
+  PAI2O:["Healthy Living & Individual & Small-Group Activities", "hpe", 10],
+  PAI3O:["Healthy Living & Individual & Small-Group Activities", "hpe", 11],
+  PAI4O:["Healthy Living & Individual & Small-Group Activities", "hpe", 12],
+  PAL2O:["Healthy Living & Large-Group Activities", "hpe", 10],
+  PAL3O:["Healthy Living & Large-Group Activities", "hpe", 11],
+  PAL4O:["Healthy Living & Large-Group Activities", "hpe", 12],
+  PAQ2O:["Healthy Living & Aquatic Activities", "hpe", 10],
+  PAQ3O:["Healthy Living & Aquatic Activities", "hpe", 11],
+  PAQ4O:["Healthy Living & Aquatic Activities", "hpe", 12],
+  PAR2O:["Healthy Living & Rhythm & Movement Activities", "hpe", 10],
+  PAR3O:["Healthy Living & Rhythm & Movement Activities", "hpe", 11],
+  PAR4O:["Healthy Living & Rhythm & Movement Activities", "hpe", 12],
+  PPZ3C:["Health for Life", "hpe", 11],
+  SCH4C:["Chemistry", "sci", 12],
+  SNC4E:["Science", "sci", 12],
+  SPH4C:["Physics", "sci", 12],
+  SVN3E:["Environmental Science", "sci", 11],
+  TAS2O:["Technology & the Skilled Trades", "tech", 10],
+  TCJ2O:["Construction Technology", "tech", 10],
+  TCJ3C:["Construction Engineering Technology", "tech", 11],
+  TCJ3E:["Construction Technology", "tech", 11],
+  TCJ4C:["Construction Engineering Technology", "tech", 12],
+  TCJ4E:["Construction Technology", "tech", 12],
+  TDJ3O:["Technological Design & the Environment", "tech", 11],
+  TDJ4O:["Technological Design in the 21st Century", "tech", 12],
+  TEJ3E:["Computer Technology", "tech", 11],
+  TEJ4E:["Computer Technology", "tech", 12],
+  TFJ2O:["Hospitality & Tourism", "tech", 10],
+  TFJ3C:["Hospitality & Tourism", "tech", 11],
+  TFJ3E:["Hospitality & Tourism", "tech", 11],
+  TFJ4C:["Hospitality & Tourism", "tech", 12],
+  TFJ4E:["Hospitality & Tourism", "tech", 12],
+  TGJ3O:["Communications Technology: Broadcast & Print Production", "tech", 11],
+  TGJ4O:["Communications Technology: Digital Imagery & Web Design", "tech", 12],
+  THJ2O:["Green Industries", "tech", 10],
+  THJ3E:["Green Industries", "tech", 11],
+  THJ3M:["Green Industries", "tech", 11],
+  THJ4E:["Green Industries", "tech", 12],
+  TMJ2O:["Manufacturing Technology", "tech", 10],
+  TMJ3C:["Manufacturing Technology", "tech", 11],
+  TMJ3E:["Manufacturing Technology", "tech", 11],
+  TMJ3M:["Manufacturing Engineering Technology", "tech", 11],
+  TMJ4C:["Manufacturing Technology", "tech", 12],
+  TMJ4E:["Manufacturing Technology", "tech", 12],
+  TOJ4C:["Child Development & Gerontology", "tech", 12],
+  TPJ3C:["Health Care", "tech", 11],
+  TPJ4C:["Health Care", "tech", 12],
+  TPJ4E:["Health Care: Support Services", "tech", 12],
+  TTJ2O:["Transportation Technology", "tech", 10],
+  TTJ3C:["Transportation Technology", "tech", 11],
+  TTJ3O:["Transportation Technology: Vehicle Ownership", "tech", 11],
+  TTJ4C:["Transportation Technology", "tech", 12],
+  TTJ4E:["Transportation Technology: Vehicle Maintenance", "tech", 12],
+  TWJ3E:["Custom Woodworking", "tech", 11],
+  TWJ4E:["Custom Woodworking", "tech", 12],
+  TXJ2O:["Hairstyling & Aesthetics", "tech", 10],
+  TXJ3E:["Hairstyling & Aesthetics", "tech", 11],
+  TXJ4E:["Hairstyling & Aesthetics", "tech", 12]
+};
+Object.entries(EXTRA).forEach(([k, [n, s, g]]) => { COURSES[k] ||= { n, s, g, l:k.slice(-1), c:1 }; });
+
 /* Prerequisites: the course on the left needs one of the courses on the right in an earlier term */
 const PREREQ = {
   ENG4U:['ENG3U'], EWC4U:['ENG3U'], ETS4U:['ENG3U'],
@@ -1181,8 +1604,26 @@ const PREREQ = {
   CHA3U:['CHC2D','CHC2P'], CHW3M:['CHC2D','CHC2P'], CLU3M:['CHC2D','CHC2P'], CIE3M:['CHC2D','CHC2P'],
   HSP3U:['ENG2D','CHC2D']
 };
+// same-family sequences: Grade 12 course needs the Grade 11 course of the same type, and so on
+[['TCJ4C','TCJ3C'],['TCJ4E','TCJ3E'],['TEJ4E','TEJ3E'],['TFJ4C','TFJ3C'],['TFJ4E','TFJ3E'],['THJ4M','THJ3M'],
+ ['THJ4E','THJ3E'],['TMJ4C','TMJ3C'],['TMJ4E','TMJ3E'],['TMJ4M','TMJ3M'],['TTJ4C','TTJ3C'],['TWJ4E','TWJ3E'],
+ ['TXJ4E','TXJ3E'],['TPJ4C','TPJ3C'],['AVI4E','AVI3O'],['ADA4E','ADA3O'],['AMU4E','AMU3O'],['ASM4E','ASM3O'],['ATC4E','ATC3O'],
+ ['FEF3U','FEF2D'],['FEF4U','FEF3U'],['FIF3U','FIF2D'],['FIF4U','FIF3U'],['ENG4C','ENG3C'],['ENG4E','ENG3E'],
+ ['ICS4C','ICS3C'],['MEL4E','MEL3E'],['MBF3C','MFM2P']].forEach(([c, p]) => PREREQ[c] ||= [p]);
+Object.assign(PREREQ, {
+  FIF3O:['FIF2D','FIF2P'], FIF4O:['FIF3U','FIF3O'], FSF3O:['FSF2D','FSF2P','FSF2O'], FSF4O:['FSF3U','FSF3O'],
+  ENG3C:['ENG2D','ENG2P'], ENG3E:['ENG2D','ENG2P'], MAP4C:['MBF3C','MCF3M'], MCT4C:['MCF3M','MCR3U'],
+  SCH4C:['SNC2D','SNC2P'], SPH4C:['SNC2D','SNC2P']
+});
+PREREQ.FSF4U ||= ['FSF3U'];
+// languages: Level 2 needs Level 1, Level 3 needs Level 2
+Object.keys(COURSES).filter(c => /^L[A-Z]{2}[CD][UO]$/.test(c)).forEach(c => {
+  const prev = c.slice(0, 3) + (c[3] === 'C' ? 'B' : 'C') + (c[4] === 'U' ? (c[3] === 'C' ? 'D' : 'U') : 'O');
+  if (COURSES[prev]) PREREQ[c] ||= [prev];
+});
+
 const GR10_CORE = ['ENG2D','MPM2D','SNC2D','CHC2D','CHV2O','GLC2O'];
-const LEVEL_NAMES = { U:'University', M:'University/College', C:'College', D:'Academic', P:'Applied', O:'Open' };
+const LEVEL_NAMES = { U:'University', M:'University/College', C:'College', E:'Workplace', D:'Academic', P:'Applied', O:'Open' };
 
 /* ════════ STARTING POINT (Ministry guide, Ontario Schools K–12 s. 4.3.3) ════════
    eq: typical maximum equivalency credits · min: minimum credits still to earn
@@ -1197,7 +1638,8 @@ const PRIORS = {
 const SUBJECTS = {
   eng:'English', math:'Mathematics', sci:'Science', comp:'Computer Studies', biz:'Business Studies',
   cws:'Canadian & World Studies', soc:'Social Sciences & Humanities', arts:'The Arts',
-  hpe:'Health & Physical Education', lang:'Languages', tech:'Technological Education', inter:'Interdisciplinary & Guidance'
+  hpe:'Health & Physical Education', lang:'Languages', tech:'Technological Education',
+  fnmi:'First Nations, Métis & Inuit Studies', inter:'Interdisciplinary & Guidance'
 };
 
 /* ════════ STREAMS ════════ */
@@ -1461,6 +1903,9 @@ function renderPool() {
     .forEach(c => (bySubject[COURSES[c].s] ||= []).push(c));
   html += `<div class="pool-more">
       <span class="choice-group-label">More OSSD courses by subject</span>
+      <input type="search" class="pool-search" id="poolSearch" placeholder="Search ${Object.keys(COURSES).length} courses by code or name" value="${poolQuery.replace(/"/g, '&quot;')}" oninput="searchPool(this.value)" aria-label="Search courses">
+      <div id="poolSearchResults"></div>
+      <div id="poolBrowse">
       <div class="grade-tabs" role="group" aria-label="Grade">
         ${[12, 11, 10].map(g => `<button type="button" class="grade-tab${poolGrade === g ? ' on' : ''}" aria-pressed="${poolGrade === g}" onclick="setPoolGrade(${g})">Grade ${g}</button>`).join('')}
       </div>
@@ -1469,9 +1914,11 @@ function renderPool() {
           <summary>${SUBJECTS[k]} <span>${bySubject[k].length}</span></summary>
           ${bySubject[k].map(c => chipHTML(c, used, kindOf(c, 'Optional'))).join('')}
         </details>`).join('')}
+      </div>
     </div>`;
 
   document.getElementById('poolList').innerHTML = html;
+  if (poolQuery) searchPool(poolQuery);
   document.querySelectorAll('.pool-cat').forEach(d => d.addEventListener('toggle', () => {
     d.open ? openCats.add(d.dataset.cat) : openCats.delete(d.dataset.cat);
   }));
@@ -1479,11 +1926,32 @@ function renderPool() {
 
 function setPoolGrade(g) { poolGrade = g; renderPool(); }
 
+// search every course by code or name; results replace the subject list while a query is typed
+let poolQuery = '';
+function searchPool(q) {
+  poolQuery = q;
+  const box = document.getElementById('poolSearchResults'), browse = document.getElementById('poolBrowse');
+  const terms = q.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  if (!terms.length) { box.innerHTML = ''; browse.hidden = false; return; }
+  const used = slots.filter(Boolean);
+  const hits = Object.keys(COURSES).filter(c => {
+    const text = `${c} ${COURSES[c].n} grade ${COURSES[c].g} ${SUBJECTS[COURSES[c].s]}`.toLowerCase();
+    return terms.every(t => text.includes(t));
+  }).sort((a, b) => COURSES[b].g - COURSES[a].g || a.localeCompare(b));
+  browse.hidden = true;
+  box.innerHTML = hits.length
+    ? `<p class="pool-search-note">${hits.length} course${hits.length > 1 ? 's' : ''}${hits.length > 40 ? ' (first 40 shown — type more to narrow)' : ''}</p>` +
+      hits.slice(0, 40).map(c => chipHTML(c, used, COURSES[c].g < 12 ? kindOf(c) : `Grade 12 · ${kindOf(c, LEVEL_NAMES[COURSES[c].l])}`)).join('')
+    : '<p class="pool-search-note">No course matches. Try a code such as SBI4U, or a word such as “biology”.</p>';
+}
+
 // Open courses still earn a credit but are not counted in university admission averages
 function kindOf(code, label) {
   const c = COURSES[code];
   if (c.g < 12) return `Grade ${c.g} · ${LEVEL_NAMES[c.l]}${c.c < 1 ? ' · 0.5 credit' : ''}`;
-  return c.l === 'O' ? 'Open · diploma credit only' : label;
+  if (c.l === 'O') return 'Open · diploma credit only';
+  if (c.l === 'C' || c.l === 'E') return `${LEVEL_NAMES[c.l]} · not in university Top 6`;
+  return label;
 }
 
 function chipHTML(code, used, kind) {
@@ -1688,7 +2156,7 @@ function updateProgress() {
   // compulsory credits still to earn for this starting point (Ministry guide)
   const P = PRIORS[prior];
   const count = f => credOf(chosen.filter(f));
-  [['English', P.eng, c => /^ENG/.test(c) || c === 'OLC4O'],
+  [['English', P.eng, c => /^(ENG|NBE)/.test(c) || c === 'OLC4O'],
    ['Maths', P.math, c => COURSES[c].s === 'math'],
    ['Science', P.sci, c => COURSES[c].s === 'sci']].forEach(([name, min, f]) => {
     const have = count(f);
@@ -1709,9 +2177,9 @@ function updateProgress() {
   });
 
   // universities rank applicants on their best 6 Grade 12 U/M courses
-  const top6 = chosen.filter(c => COURSES[c].g === 12 && COURSES[c].l !== 'O').length;
+  const top6 = chosen.filter(c => COURSES[c].g === 12 && ['U','M'].includes(COURSES[c].l)).length;
   if (mode !== 'germany' && credits >= need && top6 < 6)
-    problems.push(`Universities use your best <strong>6 U or M courses</strong>; you have ${top6}. Swap an Open (O) course for a U or M course`);
+    problems.push(`Universities use your best <strong>6 U or M courses</strong>; you have ${top6}. Swap an Open, College or Workplace course for a U or M course`);
 
   const checks = mode === 'germany' ? daadChecks(chosen) : [];
   const daadMissing = checks.filter(c => !c.ok).length;
@@ -1761,8 +2229,8 @@ function autoFill() {
   const ready = c => !PREREQ[c] || !needsPrereq(PREREQ[c]) || PREREQ[c].some(a => plan.includes(a));
   const extras = [
     ...currentStream.picks.flatMap(g => g.slice(1)),
-    ...(mode === 'germany' ? Object.keys(COURSES).filter(c => COURSES[c].l === 'U' && COURSES[c].g === 12) : (currentStream.suggest || [])),
-    ...Object.keys(COURSES).filter(c => ['U','M'].includes(COURSES[c].l) && COURSES[c].g >= 11)
+    ...(mode === 'germany' ? Object.keys(COURSES).filter(c => COURSES[c].l === 'U' && COURSES[c].g === 12 && COURSES[c].s !== 'lang') : (currentStream.suggest || [])),
+    ...Object.keys(COURSES).filter(c => ['U','M'].includes(COURSES[c].l) && COURSES[c].g >= 11 && COURSES[c].s !== 'lang')
   ];
   for (const c of extras) {
     if (credOf(plan) >= need || plan.length >= cap) break;
