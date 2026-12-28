@@ -417,6 +417,113 @@
             opacity: 1;
             transform: translateY(0);
         }
+        .story-open { display: none; }
+
+        /* Desktop: every student on one screen; the full story opens in a dialog */
+        @media (min-width: 1100px) {
+            header { padding: 0.6rem 0; }
+            .logo-icon { width: 52px; height: 52px; }
+            .page-header { padding: 80px 0 10px; }
+            .page-header h1 { font-size: 1.7rem; line-height: 1.25; margin-bottom: 0.15rem; }
+            .page-header p { font-size: 0.9rem; max-width: none; }
+            .section { padding: 14px 0; min-height: calc(100vh - 150px); display: flex; }
+            .section > .container { max-width: 1480px; width: 100%; display: flex; }
+            .stories-grid {
+                display: flex;
+                flex-wrap: wrap;
+                justify-content: center;
+                gap: 14px;
+                margin: 0;
+                width: 100%;
+            }
+            .stories-grid .success-card {
+                flex: 0 0 calc((100% - 42px) / 4);
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                position: relative;
+                padding: 10px 12px 12px;
+                border-radius: 14px;
+                box-shadow: 0 4px 16px rgba(125, 36, 43, 0.13);
+                cursor: pointer;
+            }
+            .stories-grid .success-card:hover { transform: translateY(-3px); box-shadow: 0 10px 26px rgba(125, 36, 43, 0.22); }
+            .stories-grid .student-photo {
+                width: clamp(56px, calc(50vh - 290px), 210px);
+                height: clamp(56px, calc(50vh - 290px), 210px);
+                border-width: 3px;
+                margin: 0 auto 6px;
+            }
+            .stories-grid .student-name { font-size: 1.05rem; line-height: 1.25; margin-bottom: 4px; }
+            .stories-grid .student-program,
+            .stories-grid .student-testimony { display: none; }
+            .stories-grid .accepted-university { flex: 1; display: flex; flex-direction: column; justify-content: center; width: 100%; padding: 7px 10px; border-radius: 9px; font-size: 0.78rem; line-height: 1.35; }
+            .stories-grid .university-label { font-size: 0.7rem; margin-bottom: 1px; }
+            .stories-grid .university-divider { flex: none; margin: 6px auto; }
+            .stories-grid .university-divider::after { font-size: 0.65rem; line-height: 1; }
+            .stories-grid .university-attending { margin-top: 5px; padding-top: 4px; }
+            .stories-grid .university-attending strong { font-size: 0.82rem; }
+            .story-open {
+                display: block;
+                position: absolute;
+                top: 10px;
+                right: 12px;
+                background: none;
+                border: none;
+                color: var(--primary-maroon);
+                font: 600 0.75rem 'Montserrat', sans-serif;
+                cursor: pointer;
+            }
+            .stories-grid .success-card:hover .story-open { text-decoration: underline; }
+        }
+
+        /* Short laptop screens */
+        @media (min-width: 1100px) and (max-height: 725px) {
+            .logo-icon { width: 44px; height: 44px; }
+            .page-header { padding: 68px 0 8px; }
+            .page-header h1 { font-size: 1.45rem; margin: 0; }
+            .page-header p { display: none; }
+            .section { padding: 8px 0; min-height: calc(100vh - 106px); }
+            .stories-grid { gap: 8px 14px; }
+            .stories-grid .success-card { padding: 7px 10px 8px; }
+            .stories-grid .student-photo { width: clamp(48px, calc(50vh - 275px), 90px); height: clamp(48px, calc(50vh - 275px), 90px); margin-bottom: 3px; }
+            .stories-grid .student-name { font-size: 0.98rem; margin-bottom: 3px; }
+            .stories-grid .accepted-university { padding: 5px 8px; font-size: 0.75rem; }
+        }
+
+        .story-dialog {
+            margin: auto;
+            width: min(760px, 92vw);
+            max-height: 92vh;
+            border: none;
+            border-radius: 20px;
+            background: var(--white);
+            box-shadow: 0 30px 80px rgba(0, 0, 0, 0.4);
+        }
+        .story-dialog::backdrop { background: rgba(44, 20, 22, 0.7); }
+        .story-dialog .success-card { box-shadow: none; padding: 1.1rem 4.5rem; }
+        .story-dialog .success-card:hover { transform: none; }
+        .story-dialog .student-photo { width: 120px; height: 120px; margin-bottom: 0.75rem; }
+        .story-dialog .student-program { margin-bottom: 1rem; }
+        .story-dialog .student-testimony { font-size: 1rem; line-height: 1.65; padding: 1.1rem 1.25rem; margin-bottom: 1.25rem; }
+        .story-dialog .accepted-university { padding: 1.1rem; font-size: 1rem; }
+        .story-dialog > button {
+            position: absolute;
+            width: 42px;
+            height: 42px;
+            border: none;
+            border-radius: 50%;
+            background: #F5EFE6;
+            color: var(--primary-maroon);
+            font-size: 1.4rem;
+            line-height: 1;
+            cursor: pointer;
+            z-index: 1;
+        }
+        .story-dialog > button:hover { background: var(--light-beige); }
+        .story-close { top: 14px; right: 14px; }
+        .story-prev { top: calc(50% - 21px); left: 14px; }
+        .story-next { top: calc(50% - 21px); right: 14px; }
     </style>
 </head>
 <body>
@@ -564,6 +671,14 @@
         </div>
     </section>
 
+    <!-- Full story (opened from the desktop cards) -->
+    <dialog class="story-dialog" id="storyDialog" aria-label="Student success story">
+        <button type="button" class="story-close" aria-label="Close">&times;</button>
+        <button type="button" class="story-prev" aria-label="Previous student">&#8249;</button>
+        <button type="button" class="story-next" aria-label="Next student">&#8250;</button>
+        <div id="storyBody"></div>
+    </dialog>
+
     <!-- Floating Viber Button -->
     <a href="https://viber.click/959797613726" target="_blank" rel="noopener" class="viber-float" aria-label="Chat with us on Viber">
         <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="white" width="28" height="28">
@@ -601,6 +716,38 @@
 
         document.querySelectorAll('.animate-on-scroll').forEach(el => {
             observer.observe(el);
+        });
+
+        // Desktop: compact cards open the full story; arrow keys move between students
+        const cards = [...document.querySelectorAll('.stories-grid .success-card')];
+        const dialog = document.getElementById('storyDialog');
+        const desktop = window.matchMedia('(min-width: 1100px)');
+        let storyIndex = 0;
+        function showStory(i) {
+            storyIndex = (i + cards.length) % cards.length;
+            const copy = cards[storyIndex].cloneNode(true);
+            copy.className = 'success-card';
+            copy.querySelector('.story-open').remove();
+            document.getElementById('storyBody').replaceChildren(copy);
+            if (!dialog.open) dialog.showModal();
+            dialog.scrollTop = 0;
+        }
+        cards.forEach((card, i) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'story-open';
+            btn.textContent = 'Story ›';
+            btn.setAttribute('aria-label', 'Read the story of ' + card.querySelector('.student-name').textContent);
+            card.appendChild(btn);
+            card.addEventListener('click', () => { if (desktop.matches) showStory(i); });
+        });
+        dialog.querySelector('.story-close').addEventListener('click', () => dialog.close());
+        dialog.querySelector('.story-prev').addEventListener('click', () => showStory(storyIndex - 1));
+        dialog.querySelector('.story-next').addEventListener('click', () => showStory(storyIndex + 1));
+        dialog.addEventListener('click', e => { if (e.target === dialog) dialog.close(); });
+        dialog.addEventListener('keydown', e => {
+            if (e.key === 'ArrowLeft') showStory(storyIndex - 1);
+            if (e.key === 'ArrowRight') showStory(storyIndex + 1);
         });
 
         // Header background on scroll
