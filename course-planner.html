@@ -553,7 +553,7 @@
             position:absolute; right:.6rem; top:1.9rem; font-size:6.2rem; font-weight:800; line-height:1;
             color:rgba(255,255,255,.1); pointer-events:none;
         }
-        .lin-top { display:flex; justify-content:space-between; align-items:center; gap:.5rem; margin-bottom:1.3rem; }
+        .lin-top { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:.5rem; margin-bottom:1.3rem; }
         .lin-subject { font-size:.78rem; font-weight:600; }
         .lin-tag { font-size:.68rem; font-weight:700; padding:.2rem .6rem; border-radius:12px; border:1px solid rgba(255,255,255,.45); white-space:nowrap; }
         .is-path .lin-tag { background:#F3D48B; border-color:#F3D48B; color:#4A2F05; }
@@ -562,7 +562,7 @@
         .lin-name { font-weight:500; font-size:.92rem; line-height:1.4; margin:.2rem 0 1rem; }
         .lin-extra-note { font-size:.76rem; line-height:1.45; margin-bottom:.8rem; }
         .lin-when { margin-top:auto; background:#FFFCF6; border-radius:12px; padding:.6rem .8rem; color:var(--c2); }
-        .lin-when b { font-size:1.12rem; font-weight:800; line-height:1.25; margin-right:.35rem; white-space:nowrap; }
+        .lin-when b { font-size:1.12rem; font-weight:800; line-height:1.25; }
         .lin-card.is-prep { background:linear-gradient(155deg,#FFFDF8,#F1E6D2); color:var(--text-dark); border:1.5px solid #D9B25F; }
         .lin-card.is-prep .lin-num { color:rgba(125,36,43,.07); }
         .lin-card.is-prep .lin-code { color:var(--primary-maroon); font-size:1.4rem; }
@@ -2156,7 +2156,7 @@ function renderLinear() {
   const cards = plan.rows.map(row => {
     const kind = row.type !== 'class' ? row.type : shared.includes(row.code) ? 'shared' : 'path';
     const tag = { extra:'Extra class', prep:'Free month', shared:'Shared class', path:'Pathway course' }[kind];
-    const when = `<div class="lin-when"><b>${linMonths(row.start, row.end)}</b>${LIN_EST}</div>`;
+    const when = `<div class="lin-when"><b>${linMonths(row.start, row.end)}</b></div>`;
     if (kind === 'prep') return `<li class="lin-card is-prep">
         <div class="lin-top"><span class="lin-subject">Preparation</span><span class="lin-tag">${tag}</span></div>
         <span class="lin-code">Prep month</span>
