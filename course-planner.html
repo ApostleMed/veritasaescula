@@ -534,18 +534,39 @@
         .lin-summary div:first-child { border-left:0; }
         .lin-summary dt { font-size:.76rem; color:var(--text-light); margin-bottom:.15rem; }
         .lin-summary dd { font-weight:700; color:var(--primary-maroon); font-size:.98rem; }
-        .lin-table { list-style:none; display:grid; grid-template-columns:repeat(4,1fr); gap:.85rem; }
-        .lin-card { background:var(--white); border:1.5px solid var(--beige-mid); border-radius:14px; padding:1rem 1.05rem; display:flex; flex-direction:column; align-items:flex-start; }
-        .lin-card.is-path { border-color:var(--maroon-soft); }
-        .lin-card.is-prep { background:var(--beige-light); border-style:dashed; }
-        .lin-tag { font-size:.7rem; font-weight:700; padding:.18rem .6rem; border-radius:12px; background:var(--beige-mid); color:var(--text-dark); margin-bottom:.6rem; }
-        .lin-card.is-path .lin-tag { background:var(--primary-maroon); color:var(--white); }
-        .lin-card.is-extra .lin-tag { background:var(--amber-bg); color:#7a5410; }
-        .lin-code { color:var(--primary-maroon); font-weight:800; font-size:1.05rem; line-height:1.2; }
-        .lin-name { font-weight:600; font-size:.88rem; margin-bottom:.6rem; }
-        .lin-date { font-size:.8rem; }
-        .lin-exam, .lin-extra-note { font-size:.78rem; color:var(--text-light); margin-top:.2rem; }
-        .lin-extra-note { border-top:1px solid var(--beige-mid); padding-top:.45rem; margin-top:.55rem; }
+        .lin-est { font-size:.72rem; font-weight:500; color:var(--text-light); white-space:nowrap; }
+        .lin-table { list-style:none; display:grid; grid-template-columns:repeat(4,1fr); gap:1rem; }
+        /* one colour per subject; the subject is also written on every card */
+        .lin-card {
+            --c1:#8E2C34; --c2:#5E171D;
+            position:relative; overflow:hidden; display:flex; flex-direction:column; min-height:250px;
+            padding:1.1rem 1.1rem 1rem; border-radius:18px; color:var(--white);
+            background:linear-gradient(155deg,var(--c1),var(--c2));
+            box-shadow:0 10px 26px rgba(44,20,22,.2); transition:transform .25s ease, box-shadow .25s ease;
+        }
+        .lin-card:hover { transform:translateY(-4px); box-shadow:0 18px 38px rgba(44,20,22,.28); }
+        .lin-card.s-math { --c1:#28507F; --c2:#142B49; }
+        .lin-card.s-sci  { --c1:#24705A; --c2:#103C30; }
+        .lin-card.s-comp { --c1:#5C4795; --c2:#312356; }
+        .lin-card.s-biz  { --c1:#8D5C17; --c2:#573608; }
+        .lin-num {
+            position:absolute; right:.6rem; top:1.9rem; font-size:6.2rem; font-weight:800; line-height:1;
+            color:rgba(255,255,255,.1); pointer-events:none;
+        }
+        .lin-top { display:flex; justify-content:space-between; align-items:center; gap:.5rem; margin-bottom:1.3rem; }
+        .lin-subject { font-size:.78rem; font-weight:600; }
+        .lin-tag { font-size:.68rem; font-weight:700; padding:.2rem .6rem; border-radius:12px; border:1px solid rgba(255,255,255,.45); white-space:nowrap; }
+        .is-path .lin-tag { background:#F3D48B; border-color:#F3D48B; color:#4A2F05; }
+        .is-extra .lin-tag { background:var(--white); border-color:var(--white); color:var(--text-dark); }
+        .lin-code { font-weight:800; font-size:1.75rem; line-height:1.1; letter-spacing:-.01em; }
+        .lin-name { font-weight:500; font-size:.92rem; line-height:1.4; margin:.2rem 0 1rem; }
+        .lin-extra-note { font-size:.76rem; line-height:1.45; margin-bottom:.8rem; }
+        .lin-when { margin-top:auto; background:#FFFCF6; border-radius:12px; padding:.6rem .8rem; color:var(--c2); }
+        .lin-when b { font-size:1.12rem; font-weight:800; line-height:1.25; margin-right:.35rem; white-space:nowrap; }
+        .lin-card.is-prep { background:linear-gradient(155deg,#FFFDF8,#F1E6D2); color:var(--text-dark); border:1.5px solid #D9B25F; }
+        .lin-card.is-prep .lin-num { color:rgba(125,36,43,.07); }
+        .lin-card.is-prep .lin-code { color:var(--primary-maroon); font-size:1.4rem; }
+        @media (prefers-reduced-motion:reduce) { .lin-card, .lin-card:hover { transition:none; transform:none; } }
         .lin-notes { margin:1.5rem 0 0 1.1rem; font-size:.85rem; color:var(--text-light); }
         .lin-notes li { margin-bottom:.35rem; }
         #linearPanel a.btn { text-decoration:none; display:inline-flex; align-items:center; }
@@ -558,6 +579,7 @@
         }
         @media (max-width:600px) {
             .lin-table { grid-template-columns:1fr; }
+            .lin-card { min-height:0; }
             .lin-months { grid-template-columns:repeat(2,1fr); }
             .lin-choice { grid-template-columns:1fr; }
         }
@@ -1847,7 +1869,7 @@ const LINEAR = {
   // optional swap a student can choose: both courses must sit in the same slot, so no extra class is needed
   swaps: { eng:{ SCH4U:'MDM4U' } },
   examOverride: { '2027-04-05':'2027-04-30' },  // block start → exam date (1 May is Labour Day)
-  blockNotes: { '2027-04-05':'No classes in Thingyan week (12–17 April). Class days are longer in the other weeks.' }
+  blockNotes: { '2027-04-05':'No classes during Thingyan. Class days are longer in the other weeks.' }
 };
 
 const DAY = 86400000;
@@ -2010,7 +2032,7 @@ function renderBuilder() {
   document.getElementById('builderTitle').textContent =
     `${linear ? 'Your Linear Program Timetable' : 'Build Your Credit Blocks'} — ${currentStream.name}`;
   document.getElementById('builderIntro').textContent = linear
-    ? 'Pick a start month to see your courses, dates and exams.' : SEMESTER_INTRO;
+    ? 'Pick a start month to see your courses, month by month.' : SEMESTER_INTRO;
   document.getElementById('linearPanel').hidden = !linear;
   document.querySelector('.builder-grid').hidden = linear;
   if (linear) renderLinear();
@@ -2084,10 +2106,16 @@ function updateStreamCards() {
 }
 
 /* ════════ LINEAR BUILDER ════════ */
-const linDate = (d, opts = { day:'numeric', month:'short', year:'numeric' }) =>
-  new Intl.DateTimeFormat('en-GB', { ...opts, timeZone:'UTC' }).format(toUTC(d));
-const linShort = d => linDate(d, { day:'numeric', month:'short' });
-const linMonthName = m => linDate(`${LINEAR.intakeYear}-${String(m + 1).padStart(2, '0')}-01`, { month:'long' });
+// exact dates stay in the data; students see estimated months only
+const linFormat = (d, opts) => new Intl.DateTimeFormat('en-GB', { ...opts, timeZone:'UTC' }).format(toUTC(d));
+const linMonthYear = d => linFormat(d, { month:'long', year:'numeric' });
+const linMonthName = m => linFormat(`${LINEAR.intakeYear}-${String(m + 1).padStart(2, '0')}-01`, { month:'long' });
+function linMonths(start, end) {
+  const [a, b] = [start, end].map(d => linFormat(d, { month:'short' })), y = [start, end].map(d => d.slice(0, 4));
+  if (y[0] !== y[1]) return `${a} ${y[0]} – ${b} ${y[1]}`;
+  return a === b ? linMonthYear(start) : `${a} – ${b} ${y[0]}`;
+}
+const LIN_EST = '<span class="lin-est">(estimated)</span>';
 // a cutoff is open through the end of that day in Bangkok
 const linToday = () => new Intl.DateTimeFormat('sv-SE', { timeZone:'Asia/Bangkok' }).format(new Date());
 
@@ -2113,7 +2141,7 @@ function renderLinear() {
 
   const months = intakes.map(x => `<button type="button" class="lin-pick" role="radio" data-key="m${x.month}"
       aria-checked="${x === chosen}"${x.open ? '' : ' disabled'} onclick="pickLinearMonth(${x.month})">
-      <b>${linMonthName(x.month)}</b><small>${x.open ? `Enrol by ${linShort(x.plan.enrolBy)}` : 'Closed'}</small></button>`).join('');
+      <b>${linMonthName(x.month)}</b><small>${x.open ? 'Open' : 'Closed'}</small></button>`).join('');
 
   const choice = swaps.map(([from, to]) => `
     <h3 class="lin-label" id="linChoiceLabel">Choose one course</h3>
@@ -2124,15 +2152,20 @@ function renderLinear() {
     <p class="lin-help">Some engineering schools ask for Chemistry. Check your target university first.</p>`).join('');
 
   const shared = LINEAR.slots.map(x => x.code);
+  let n = 0;
   const cards = plan.rows.map(row => {
     const kind = row.type !== 'class' ? row.type : shared.includes(row.code) ? 'shared' : 'path';
-    const tag = { extra:'Extra class', prep:'Prep month', shared:'Shared class', path:'Pathway course' }[kind];
-    const dates = `<span class="lin-date">${linShort(row.start)} – ${linDate(row.end)}</span>`;
-    return `<li class="lin-card is-${kind}"><span class="lin-tag">${tag}</span>` + (kind === 'prep'
-      ? `<span class="lin-name">Free month for IELTS and entrance exam preparation.</span>${dates}`
-      : `<span class="lin-code">${row.code}</span><span class="lin-name">${COURSES[row.code].n}</span>${dates}
-         <span class="lin-exam">Exam: ${linDate(row.exam, { weekday:'short', day:'numeric', month:'short' })}</span>`) +
-      (LINEAR.blockNotes[row.start] && kind !== 'prep' ? `<span class="lin-extra-note">${LINEAR.blockNotes[row.start]}</span>` : '') + '</li>';
+    const tag = { extra:'Extra class', prep:'Free month', shared:'Shared class', path:'Pathway course' }[kind];
+    const when = `<div class="lin-when"><b>${linMonths(row.start, row.end)}</b>${LIN_EST}</div>`;
+    if (kind === 'prep') return `<li class="lin-card is-prep">
+        <div class="lin-top"><span class="lin-subject">Preparation</span><span class="lin-tag">${tag}</span></div>
+        <span class="lin-code">Prep month</span>
+        <span class="lin-name">Free month for IELTS and entrance exam preparation.</span>${when}</li>`;
+    const c = COURSES[row.code], note = LINEAR.blockNotes[row.start];
+    return `<li class="lin-card is-${kind} s-${c.s}"><span class="lin-num" aria-hidden="true">${++n}</span>
+        <div class="lin-top"><span class="lin-subject">${SUBJECTS[c.s]}</span><span class="lin-tag">${tag}</span></div>
+        <span class="lin-code">${row.code}</span><span class="lin-name">${c.n}</span>
+        ${note ? `<span class="lin-extra-note">${note}</span>` : ''}${when}</li>`;
   }).join('');
 
   const slug = `linear-${id}${linSwap ? '-' + swaps[0][1].toLowerCase() : ''}-${LINEAR.intakeYear}-${String(chosen.month + 1).padStart(2, '0')}`;
@@ -2141,16 +2174,17 @@ function renderLinear() {
     <div class="lin-months" role="radiogroup" aria-labelledby="linMonthLabel">${months}</div>
     ${choice}
     <dl class="lin-summary">
-      <div><dt>Enrol by</dt><dd>${linDate(plan.enrolBy)}</dd></div>
-      <div><dt>First class</dt><dd>${linDate(plan.firstClass)}</dd></div>
-      <div><dt>Last class</dt><dd>${linDate(plan.lastClass)}</dd></div>
-      <div><dt>Final marks expected by</dt><dd>${linDate(plan.marksBy)}</dd></div>
+      <div><dt>Enrolment closes</dt><dd>${LINEAR.cutoffDays} days before your first class</dd></div>
+      <div><dt>First class</dt><dd>${linMonthYear(plan.firstClass)} ${LIN_EST}</dd></div>
+      <div><dt>Last class</dt><dd>${linMonthYear(plan.lastClass)} ${LIN_EST}</dd></div>
+      <div><dt>Final marks expected</dt><dd>${linMonthYear(plan.marksBy)} ${LIN_EST}</dd></div>
     </dl>
     <ol class="lin-table">${cards}</ol>
     <ul class="lin-notes">
       <li>Classes are online. Final exams are taken in person at arranged exam centres.</li>
       <li>Grade 12 courses expect the matching Grade 11 course or its equivalent. Admissions confirms this from your earlier studies.${slots.includes('ICS4U') ? ' You can join ICS4U without Grade 11 Computer Science (ICS3U).' : ''}</li>
-      <li>Dates may change for public holidays.</li>
+      <li>All months are estimates and may change for public holidays. Admissions confirms your exact dates when you enrol.</li>
+      <li>Each course ends with its final exam.</li>
     </ul>
     <div class="builder-actions">
       <button type="button" class="btn btn-primary" onclick="showResults()">🔓 Show Unlocked Pathways</button>
