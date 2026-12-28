@@ -434,6 +434,15 @@
       if (match) match.selected = true;
     }
 
+    // ?plan=linear-it-2027-02 (from the course planner) fills in the message
+    var plan = /^linear-(health|eng|eng-mdm4u|it|biz)-(\d{4})-(0[1-9]|1[0-2])$/.exec(params.get('plan') || '');
+    var message = document.getElementById('message');
+    if (plan && !message.value) {
+      var pathway = { health: 'Medical pathway', eng: 'Engineering pathway', 'eng-mdm4u': 'Engineering pathway with MDM4U', it: 'IT pathway', biz: 'Business pathway' }[plan[1]];
+      var month = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'][plan[3] - 1];
+      message.value = 'Linear Program, ' + pathway + ', ' + month + ' ' + plan[2] + ' intake.';
+    }
+
     // Show guardian fields for applicants under 18
     var under18 = document.getElementById('under18');
     var guardian = document.getElementById('guardian');
