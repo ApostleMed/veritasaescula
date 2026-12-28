@@ -392,7 +392,7 @@
 
     // The 2027 Med Aspirant Discount round has closed; old scholarship links get the notice.
     var madClosed = true;
-    var radios = form.elements.application_type;
+    var radios = form.querySelectorAll('input[name=application_type]');   // a list even when only one option is left
     var mode = 'preregister';
 
     function setMode(next) {
