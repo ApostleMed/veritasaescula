@@ -4,8 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>OSSD Course Planner &amp; PLAR Credit Guide | Grade 10, 11 &amp; 12 Courses | Veritas Aescula Institute</title>
-    <meta name="description" content="Plan your OSSD with all 530 Ontario Grade 10, 11 and 12 courses, including 77 languages. See how many credits you still need after PLAR equivalency for Grade 9, Grade 10, Grade 11 (IGCSE, O Level, GED) or more years of study outside Ontario, then build your credit blocks and see which university pathways unlock.">
+    <title>OSSD Course Planner: Accelerated &amp; Linear Programs, PLAR Credits | Veritas Aescula Institute</title>
+    <meta name="description" content="Plan your OSSD with all 530 Ontario Grade 10, 11 and 12 courses, including 77 languages. See how many credits you still need after PLAR equivalency for Grade 9, Grade 10, Grade 11 (IGCSE, O Level, GED) or more years of study outside Ontario, then build your credit blocks, or choose the Linear Program (one course at a time, new start dates every month in 2027), and see which university pathways unlock.">
     <meta name="keywords" content="PLAR OSSD, OSSD equivalency credits, how many OSSD credits do I need, OSSD Grade 11 courses, OSSD Grade 10 courses, OSSD course planner, OSSD credits Myanmar, Ontario Secondary School Diploma courses, ENG4U SBI4U SCH4U, OSSD for O Level students, OSSD for GED students, university prerequisite planner Southeast Asia">
     <meta name="author" content="Veritas Aescula Institute">
     <meta name="robots" content="index, follow, max-snippet:-1">
@@ -14,7 +14,7 @@
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://veritasaescula.com/course-planner.html">
     <meta property="og:title" content="OSSD Course Planner | Veritas Aescula Institute">
-    <meta property="og:description" content="Choose your stream, build your OSSD credit blocks, and see which university pathways unlock.">
+    <meta property="og:description" content="Choose the Accelerated or Linear Program and your stream, plan your OSSD courses, and see which university pathways unlock.">
     <meta property="og:image" content="https://veritasaescula.com/logo.png">
     <meta property="og:site_name" content="Veritas Aescula Institute">
 
@@ -24,7 +24,7 @@
       "@type": "WebPage",
       "name": "OSSD Course Planner",
       "url": "https://veritasaescula.com/course-planner.html",
-      "description": "Interactive planner to build OSSD credit blocks by stream and see unlocked university pathways.",
+      "description": "Interactive planner to build OSSD credit blocks by stream, or see a dated Linear Program timetable with monthly start dates, and the university pathways each plan unlocks.",
       "breadcrumb": {
         "@type": "BreadcrumbList",
         "itemListElement": [
@@ -174,7 +174,15 @@
       "name": "How long does it take to finish the OSSD with my equivalency credits?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "The planner fits four courses into each term. About 8 credits take 2 terms, 14 credits take 4 terms and 22 credits take 6 terms. Our admissions team confirms your timetable after your PLAR assessment."
+        "text": "On the Accelerated Program, the planner fits four courses into each term. About 8 credits take 2 terms, 14 credits take 4 terms and 22 credits take 6 terms. On the Linear Program, eight courses taken one at a time take about 7 to 8 months. Our admissions team confirms your timetable after your PLAR assessment."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What is the Linear Program?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "The Linear Program is a way to study for the OSSD one course at a time. You take eight courses, four weeks each, and finish in about 7 to 8 months. In 2027 there is a start date every month. It is for students who have finished Grade 11 or equivalent, such as IGCSE, O Level or GED, and it has four pathways: Medical, Engineering, IT and Business. Classes are online, and final exams are taken in person at arranged exam centres. Germany asks for 12 courses, so students planning for Germany use the Accelerated Program, which runs four courses at a time."
       }
     }
   ]
@@ -495,6 +503,65 @@
             transition:width .45s cubic-bezier(.4,0,.2,1);
         }
 
+        /* ── Linear Program ────────────────────── */
+        .stream-card[hidden], .builder-grid[hidden], .format-reason[hidden] { display:none; }
+        .stream-card:disabled { cursor:not-allowed; background:var(--bg); }
+        .stream-card:disabled:hover { transform:none; box-shadow:none; border-color:transparent; }
+        .stream-card:disabled > :not(.format-reason) { opacity:.55; }
+        .stream-card .format-reason { color:#7a5410; font-weight:600; margin-top:.5rem; }
+        .format-note { margin-top:1rem; font-size:.85rem; color:var(--text-light); }
+        .format-note:empty { display:none; }
+        .lin-label { color:var(--primary-maroon); font-size:1rem; font-weight:700; margin:0 0 .75rem; }
+        .lin-months { display:grid; grid-template-columns:repeat(6,1fr); gap:.6rem; margin-bottom:1.75rem; }
+        .lin-pick {
+            font-family:inherit; text-align:left; cursor:pointer; background:var(--white); color:var(--text-dark);
+            border:2px solid var(--beige-mid); border-radius:12px; padding:.7rem .85rem; transition:border-color .2s, background .2s;
+        }
+        .lin-pick b { display:block; font-size:.92rem; }
+        .lin-pick small { font-size:.74rem; color:var(--text-light); }
+        .lin-pick:hover:not(:disabled) { border-color:var(--primary-maroon); }
+        .lin-pick[aria-checked="true"] { background:var(--primary-maroon); border-color:var(--primary-maroon); color:var(--white); }
+        .lin-pick[aria-checked="true"] small { color:var(--white); }
+        .lin-pick:disabled { cursor:not-allowed; background:var(--bg); color:var(--text-light); border-style:dashed; }
+        .lin-pick:focus-visible, .stream-card:focus-visible, #linearPanel .btn:focus-visible { outline:3px solid var(--amber); outline-offset:2px; }
+        .lin-choice { display:grid; grid-template-columns:repeat(2,minmax(0,240px)); gap:.6rem; }
+        .lin-help { font-size:.82rem; color:var(--text-light); margin:.6rem 0 1.75rem; }
+        .lin-summary {
+            display:grid; grid-template-columns:repeat(4,1fr); background:var(--white); border-radius:16px;
+            box-shadow:0 4px 18px rgba(125,36,43,.08); margin-bottom:1.75rem; overflow:hidden;
+        }
+        .lin-summary div { padding:1rem 1.2rem; border-left:1px solid var(--beige-mid); }
+        .lin-summary div:first-child { border-left:0; }
+        .lin-summary dt { font-size:.76rem; color:var(--text-light); margin-bottom:.15rem; }
+        .lin-summary dd { font-weight:700; color:var(--primary-maroon); font-size:.98rem; }
+        .lin-table { list-style:none; display:grid; grid-template-columns:repeat(4,1fr); gap:.85rem; }
+        .lin-card { background:var(--white); border:1.5px solid var(--beige-mid); border-radius:14px; padding:1rem 1.05rem; display:flex; flex-direction:column; align-items:flex-start; }
+        .lin-card.is-path { border-color:var(--maroon-soft); }
+        .lin-card.is-prep { background:var(--beige-light); border-style:dashed; }
+        .lin-tag { font-size:.7rem; font-weight:700; padding:.18rem .6rem; border-radius:12px; background:var(--beige-mid); color:var(--text-dark); margin-bottom:.6rem; }
+        .lin-card.is-path .lin-tag { background:var(--primary-maroon); color:var(--white); }
+        .lin-card.is-extra .lin-tag { background:var(--amber-bg); color:#7a5410; }
+        .lin-code { color:var(--primary-maroon); font-weight:800; font-size:1.05rem; line-height:1.2; }
+        .lin-name { font-weight:600; font-size:.88rem; margin-bottom:.6rem; }
+        .lin-date { font-size:.8rem; }
+        .lin-exam, .lin-extra-note { font-size:.78rem; color:var(--text-light); margin-top:.2rem; }
+        .lin-extra-note { border-top:1px solid var(--beige-mid); padding-top:.45rem; margin-top:.55rem; }
+        .lin-notes { margin:1.5rem 0 0 1.1rem; font-size:.85rem; color:var(--text-light); }
+        .lin-notes li { margin-bottom:.35rem; }
+        #linearPanel a.btn { text-decoration:none; display:inline-flex; align-items:center; }
+        @media (max-width:900px) {
+            .lin-table { grid-template-columns:repeat(2,1fr); }
+            .lin-months { grid-template-columns:repeat(4,1fr); }
+            .lin-summary { grid-template-columns:repeat(2,1fr); }
+            .lin-summary div:nth-child(odd) { border-left:0; }
+            .lin-summary div:nth-child(n+3) { border-top:1px solid var(--beige-mid); }
+        }
+        @media (max-width:600px) {
+            .lin-table { grid-template-columns:1fr; }
+            .lin-months { grid-template-columns:repeat(2,1fr); }
+            .lin-choice { grid-template-columns:1fr; }
+        }
+
         /* Validation */
         .validation {
             margin-top:1rem; border-radius:12px;
@@ -779,7 +846,7 @@
     <section class="page-header">
         <div class="container">
             <h1>OSSD Course Planner</h1>
-            <p>Choose where you want to study and your stream, build your credit blocks, and instantly see which university pathways your course selection unlocks.</p>
+            <p>Choose where you want to study, how you want to study and your stream, plan your courses, and instantly see which university pathways your course selection unlocks.</p>
         </div>
     </section>
 
@@ -893,23 +960,51 @@
         </div>
     </section>
 
-    <!-- Step 3 — Stream -->
-    <section class="section" style="padding-bottom:30px;">
+    <!-- Step 3 — Study format -->
+    <section class="section" id="study-format" style="padding-bottom:10px; scroll-margin-top:90px;">
         <div class="container">
             <div class="step-label animate-on-scroll">Step 3</div>
-            <h2 class="section-title animate-on-scroll">Choose Your Stream</h2>
-            <p class="section-subtitle animate-on-scroll">Each stream recommends Grade 12 courses aligned to a university destination. If you still need Grade 10 or 11 courses, the planner adds the prerequisites. You can add any other course too.</p>
-            <div class="stream-grid" id="streamGrid"></div>
+            <h2 class="section-title animate-on-scroll">How Do You Want to Study?</h2>
+            <p class="section-subtitle animate-on-scroll">Take several courses together, or focus on one course at a time.</p>
+            <div class="mode-grid" role="radiogroup" aria-label="Study format">
+                <button class="stream-card selected" data-format="semester" role="radio" aria-checked="true" onclick="selectFormat('semester')">
+                    <span class="stream-icon">⚡</span>
+                    <span class="stream-tag">4 courses at a time</span>
+                    <h3>Accelerated Program</h3>
+                    <p>Build your own credit blocks, term by term.</p>
+                </button>
+                <button class="stream-card" data-format="linear" role="radio" aria-checked="false" onclick="selectFormat('linear')">
+                    <span class="stream-icon">📅</span>
+                    <span class="stream-tag">1 course at a time · start any month</span>
+                    <h3>Linear Program</h3>
+                    <p>Eight courses, four weeks each. Finish in about 7 to 8 months.</p>
+                    <p class="format-reason" id="formatReason" hidden></p>
+                </button>
+            </div>
+            <p class="format-note" id="formatNote" role="status"></p>
         </div>
     </section>
 
-    <!-- Step 4 — Builder -->
+    <!-- Step 4 — Stream -->
+    <section class="section" style="padding-bottom:30px;">
+        <div class="container">
+            <div class="step-label animate-on-scroll">Step 4</div>
+            <h2 class="section-title animate-on-scroll">Choose Your Stream</h2>
+            <p class="section-subtitle animate-on-scroll" id="streamIntro">Each stream recommends Grade 12 courses aligned to a university destination. If you still need Grade 10 or 11 courses, the planner adds the prerequisites. You can add any other course too.</p>
+            <div class="stream-grid" id="streamGrid"></div>
+            <p class="format-note" id="streamNote" hidden>Other streams are available on the Accelerated Program.</p>
+        </div>
+    </section>
+
+    <!-- Step 5 — Builder -->
     <section class="section" style="padding-top:20px;">
         <div class="container">
             <div class="builder-wrap" id="builderWrap">
-                <div class="step-label">Step 4</div>
+                <div class="step-label">Step 5</div>
                 <h2 class="section-title" id="builderTitle">Build Your Credit Blocks</h2>
                 <p class="section-subtitle" id="builderIntro">Drag a course from the pool into any slot — or simply tap it. Already-placed courses can be dragged between slots to rearrange your terms.</p>
+
+                <div id="linearPanel" hidden></div>
 
                 <div class="builder-grid">
 
@@ -949,10 +1044,10 @@
                     </div>
                 </div>
 
-                <!-- Step 5 — Results -->
+                <!-- Step 6 — Results -->
                 <div class="results" id="results">
                     <div style="margin-top:2.5rem;">
-                        <div class="step-label">Step 5</div>
+                        <div class="step-label">Step 6</div>
                     </div>
                     <div class="results-head">
                         <h3>🔓 Your Unlocked University Pathways</h3>
@@ -1040,7 +1135,11 @@
                 </details>
                 <details>
                     <summary>How long does it take to finish the OSSD with my equivalency credits?</summary>
-                    <p>The planner fits four courses into each term. About 8 credits take 2 terms, 14 credits take 4 terms and 22 credits take 6 terms. Our admissions team confirms your timetable after your PLAR assessment.</p>
+                    <p>On the Accelerated Program, the planner fits four courses into each term. About 8 credits take 2 terms, 14 credits take 4 terms and 22 credits take 6 terms. On the Linear Program, eight courses taken one at a time take about 7 to 8 months. Our admissions team confirms your timetable after your PLAR assessment.</p>
+                </details>
+                <details>
+                    <summary>What is the Linear Program?</summary>
+                    <p>The Linear Program is a way to study for the OSSD one course at a time. You take eight courses, four weeks each, and finish in about 7 to 8 months. In 2027 there is a start date every month. It is for students who have finished Grade 11 or equivalent, such as IGCSE, O Level or GED, and it has four pathways: Medical, Engineering, IT and Business. Classes are online, and final exams are taken in person at arranged exam centres. Germany asks for 12 courses, so students planning for Germany use the Accelerated Program, which runs four courses at a time.</p>
                 </details>
             </div>
         </div>
@@ -1720,6 +1819,79 @@ const PATHWAYS = [
     where:'Canada, UK, Germany, Australia' }
 ];
 
+/* ════════ LINEAR PROGRAM ════════ */
+const LINEAR = {
+  loopStart: '2027-01-11',      // Monday the loop begins
+  blockDays: 28,                // 4 weeks, Monday to Saturday
+  cutoffDays: 7,                // enrolment closes this many days before the first class
+  marksDays: 14,                // final marks (OST) after the last class
+  intakeYear: 2027,
+  allowExtraClasses: true,      // March, October and December need an extra class; keep true for 12 intakes
+  slots: [                      // running order; canStart false = prerequisite is the slot before it
+    { code:'OLC4O', canStart:true  },
+    { code:'MHF4U', canStart:true  },
+    { code:'MCV4U', canStart:false },
+    { code:'ENG3U', canStart:true  },
+    { code:'ENG4U', canStart:false },
+    { elective:0,   canStart:true  },
+    { elective:1,   canStart:true  },
+    { elective:2,   canStart:true  }
+  ],
+  // STREAMS id → three pathway courses (June, July, August in the first run)
+  electives: {
+    health:['SPH4U','SCH4U','SBI4U'],
+    eng:   ['SPH4U','SCH4U','ICS4U'],
+    it:    ['BBB4M','MDM4U','ICS4U'],
+    biz:   ['BBB4M','MDM4U','BOH4M']
+  },
+  // optional swap a student can choose: both courses must sit in the same slot, so no extra class is needed
+  swaps: { eng:{ SCH4U:'MDM4U' } },
+  examOverride: { '2027-04-05':'2027-04-30' },  // block start → exam date (1 May is Labour Day)
+  blockNotes: { '2027-04-05':'No classes in Thingyan week (12–17 April). Class days are longer in the other weeks.' }
+};
+
+const DAY = 86400000;
+const toUTC = s => Date.UTC(+s.slice(0, 4), +s.slice(5, 7) - 1, +s.slice(8, 10));
+const iso = t => new Date(t).toISOString().slice(0, 10);
+const linSlot = i => LINEAR.slots[i % 8];
+const linStart = i => toUTC(LINEAR.loopStart) + i * LINEAR.blockDays * DAY;
+const linCode = (i, stream, swap) => {
+  const code = linSlot(i).code || LINEAR.electives[stream][linSlot(i).elective];
+  return (swap && LINEAR.swaps[stream]?.[code]) || code;
+};
+
+/* All intakes for the year, one per month. Prefers a block students may start in;
+   otherwise opens an extra class for the prerequisite course. */
+function linearIntakes() {
+  const out = [];
+  for (let m = 0; m < 12; m++) {
+    const blocks = [];
+    for (let i = 0; linStart(i) < Date.UTC(LINEAR.intakeYear, m + 1, 1); i++)
+      if (linStart(i) >= Date.UTC(LINEAR.intakeYear, m, 1)) blocks.push(i);
+    if (!blocks.length) continue;
+    const direct = blocks.find(i => linSlot(i).canStart);
+    if (direct !== undefined) out.push({ month:m, block:direct, extra:null });
+    else if (LINEAR.allowExtraClasses) out.push({ month:m, block:blocks[0], extra:linSlot(blocks[0] + 7).code });
+  }
+  return out;
+}
+
+/* One student's timetable: 8 courses, plus one free prep month if they began in an extra class. */
+function linearPlan(stream, intake, swap = false) {
+  const rows = [], span = intake.extra ? 9 : 8;
+  for (let k = 0; k < span; k++) {
+    const i = intake.block + k, start = linStart(i), end = start + (LINEAR.blockDays - 2) * DAY;
+    const main = linCode(i, stream, swap);
+    const row = { start:iso(start), end:iso(end), exam:LINEAR.examOverride[iso(start)] || iso(end) };
+    if (intake.extra && k === 0) rows.push({ ...row, code:intake.extra, type:'extra' });
+    else if (main === intake.extra) rows.push({ ...row, code:null, exam:null, type:'prep' });
+    else rows.push({ ...row, code:main, type:'class' });
+  }
+  const last = toUTC(rows.at(-1).end);
+  return { rows, enrolBy:iso(toUTC(rows[0].start) - LINEAR.cutoffDays * DAY), firstClass:rows[0].start,
+           lastClass:iso(last), marksBy:iso(last + LINEAR.marksDays * DAY) };
+}
+
 /* ════════ DESTINATION ════════
    Germany follows the DAAD rules for the Ontario diploma (12 courses);
    every other destination uses the standard 8-course plan.              */
@@ -1728,6 +1900,7 @@ const FOREIGN_LANGS = ['LWGDU','LWSDU','LKMDU'];   // Germany: any one foreign l
 
 /* ════════ STATE ════════ */
 let mode = 'other';
+let format = 'semester';                                // semester (Accelerated Program) or linear
 let prior = 11;                                         // secondary school completed (PRIORS key)
 let poolGrade = 12;                                     // grade shown under "More OSSD courses"
 let currentStream = null;
@@ -1768,16 +1941,17 @@ function resizeSlots(cap) {
 
 function selectPrior(p) {
   prior = p;
+  leaveLinearIfUnavailable();
   document.querySelectorAll('[data-prior]').forEach(c => {
     const on = +c.dataset.prior === p;
     c.classList.toggle('selected', on);
     c.setAttribute('aria-checked', String(on));
   });
   if (p <= 10 && poolGrade === 12) poolGrade = 11;
-  resizeSlots(slotCount());
+  if (format === 'semester') resizeSlots(slotCount());
   renderPriorNote();
   document.getElementById('results').classList.remove('show');
-  if (currentStream) { renderPool(); renderSlots(); updateProgress(); }
+  if (currentStream) renderBuilder();
 }
 
 function renderPriorNote() {
@@ -1793,7 +1967,9 @@ function renderPriorNote() {
     `${comp ? `, including at least ${comp}` : ''}${prior === 12 ? ', all in Grade 11 or 12 courses' : ''}. ` +
     `The literacy requirement (OSSLT or OLC4O) applies; for community involvement, ${P.ci}.` +
     `${P.fin ? ' You also need the financial literacy requirement, met in Grade 10 Career Studies (GLC2O).' : ''}` +
-    `<br>Your plan below: <strong>${need} credits</strong> over ${slotCount() / 4} terms.${why}`;
+    (format === 'linear'
+      ? '<br>Your plan below: <strong>8 credits</strong> on the Linear Program, one course every four weeks.'
+      : `<br>Your plan below: <strong>${need} credits</strong> over ${slotCount() / 4} terms.${why}`);
   document.querySelectorAll('[data-mode-tag]').forEach(t => {
     const m = t.dataset.modeTag;
     t.textContent = `${needCredits(m)} credits · ${slotCount(m) / 4} terms`;
@@ -1802,29 +1978,189 @@ function renderPriorNote() {
 
 function selectMode(m) {
   mode = m;
+  leaveLinearIfUnavailable();
   document.querySelectorAll('[data-mode]').forEach(c => {
     const on = c.dataset.mode === m;
     c.classList.toggle('selected', on);
     c.setAttribute('aria-checked', String(on));
   });
   document.getElementById('daadNote').hidden = m !== 'germany';
-  resizeSlots(slotCount(m));
+  if (format === 'semester') resizeSlots(slotCount(m));
   renderPriorNote();
   document.getElementById('results').classList.remove('show');
-  if (currentStream) { renderPool(); renderSlots(); updateProgress(); }
+  if (currentStream) renderBuilder();
 }
 
 function selectStream(id) {
   currentStream = STREAMS.find(s => s.id === id);
-  slots = new Array(slotCount()).fill(null);
+  if (format === 'semester') slots = new Array(slotCount()).fill(null);
+  linSwap = false;
   document.querySelectorAll('.stream-card[data-stream]').forEach(c =>
     c.classList.toggle('selected', c.dataset.stream === id));
-  document.getElementById('builderTitle').textContent = `Build Your Credit Blocks — ${currentStream.name}`;
   document.getElementById('builderWrap').classList.add('active');
   document.getElementById('results').classList.remove('show');
-  renderPool(); renderSlots(); updateProgress();
+  renderBuilder();
   document.getElementById('builderWrap').scrollIntoView({behavior:'smooth', block:'start'});
 }
+
+// show the builder for the chosen study format
+const SEMESTER_INTRO = document.getElementById('builderIntro').textContent;
+function renderBuilder() {
+  const linear = format === 'linear';
+  document.getElementById('builderTitle').textContent =
+    `${linear ? 'Your Linear Program Timetable' : 'Build Your Credit Blocks'} — ${currentStream.name}`;
+  document.getElementById('builderIntro').textContent = linear
+    ? 'Pick a start month to see your courses, dates and exams.' : SEMESTER_INTRO;
+  document.getElementById('linearPanel').hidden = !linear;
+  document.querySelector('.builder-grid').hidden = linear;
+  if (linear) renderLinear();
+  else { renderPool(); renderSlots(); updateProgress(); }
+}
+
+/* ════════ STUDY FORMAT ════════ */
+let savedSemester = null;                               // the Accelerated plan, kept while Linear is shown
+let linMonth = null;                                    // chosen start month (0–11)
+let linSwap = false;                                    // Engineering: MDM4U instead of SCH4U
+
+function linearBlockedReason() {
+  if (prior < 11) return 'For students who have finished Grade 11 or equivalent.';
+  if (mode === 'germany') return 'Germany asks for 12 courses. Linear covers 8.';
+  return '';
+}
+
+function leaveLinearIfUnavailable() {
+  const why = linearBlockedReason(), note = document.getElementById('formatNote');
+  const card = document.querySelector('[data-format="linear"]'), reason = document.getElementById('formatReason');
+  card.disabled = !!why;
+  card.setAttribute('aria-disabled', String(!!why));
+  reason.hidden = !why;
+  reason.textContent = why;
+  note.textContent = '';
+  if (why && format === 'linear') {
+    selectFormat('semester');
+    note.textContent = `We switched you to the Accelerated Program. Linear Program: ${why}`;
+  }
+}
+
+function selectFormat(f) {
+  if (f === format || (f === 'linear' && linearBlockedReason())) return;
+  const wrap = document.getElementById('builderWrap');
+  if (f === 'linear') {
+    savedSemester = { stream:currentStream, slots };
+    if (currentStream && !LINEAR.electives[currentStream.id]) currentStream = null;
+  } else {
+    slots = savedSemester.slots;
+    currentStream ||= savedSemester.stream;
+  }
+  format = f;
+  document.getElementById('formatNote').textContent = '';
+  if (f === 'semester') resizeSlots(slotCount());
+  document.querySelectorAll('[data-format]').forEach(c => {
+    const on = c.dataset.format === f;
+    c.classList.toggle('selected', on);
+    c.setAttribute('aria-checked', String(on));
+  });
+  updateStreamCards();
+  renderPriorNote();
+  document.getElementById('results').classList.remove('show');
+  wrap.classList.toggle('active', !!currentStream);
+  if (currentStream) renderBuilder();
+}
+
+// Linear offers four streams, each with three pathway courses of its own
+const STREAM_INTRO = document.getElementById('streamIntro').textContent;
+function updateStreamCards() {
+  const linear = format === 'linear';
+  document.getElementById('streamIntro').textContent = linear
+    ? 'Five courses are the same for everyone. Your stream decides the other three.' : STREAM_INTRO;
+  document.getElementById('streamNote').hidden = !linear;
+  STREAMS.forEach(s => {
+    const card = document.querySelector(`[data-stream="${s.id}"]`), own = LINEAR.electives[s.id];
+    card.hidden = linear && !own;
+    card.classList.toggle('selected', currentStream === s);
+    card.querySelector('.stream-tag').textContent = linear && own
+      ? own.map(c => LINEAR.swaps[s.id]?.[c] ? `${c} or ${LINEAR.swaps[s.id][c]}` : c).join(' · ') : s.tag;
+  });
+}
+
+/* ════════ LINEAR BUILDER ════════ */
+const linDate = (d, opts = { day:'numeric', month:'short', year:'numeric' }) =>
+  new Intl.DateTimeFormat('en-GB', { ...opts, timeZone:'UTC' }).format(toUTC(d));
+const linShort = d => linDate(d, { day:'numeric', month:'short' });
+const linMonthName = m => linDate(`${LINEAR.intakeYear}-${String(m + 1).padStart(2, '0')}-01`, { month:'long' });
+// a cutoff is open through the end of that day in Bangkok
+const linToday = () => new Intl.DateTimeFormat('sv-SE', { timeZone:'Asia/Bangkok' }).format(new Date());
+
+function renderLinear() {
+  const panel = document.getElementById('linearPanel'), id = currentStream.id, today = linToday();
+  const focused = panel.contains(document.activeElement) ? document.activeElement.dataset.key : null;
+  const swaps = Object.entries(LINEAR.swaps[id] || {});
+  const intakes = linearIntakes().map(x => {
+    const plan = linearPlan(id, x, linSwap);
+    return { ...x, plan, open:plan.enrolBy >= today };
+  });
+  const chosen = intakes.find(x => x.open && x.month === linMonth) || intakes.find(x => x.open);
+  if (!chosen) {
+    slots = [];
+    panel.innerHTML = `<p class="lin-label">${LINEAR.intakeYear} intakes are closed</p>
+      <p class="lin-help">Pre-register and our admissions team will tell you when the next start dates open.</p>
+      <a class="btn btn-primary" href="apply.html?program=ossd" target="_blank" rel="noopener">Pre-Register Now</a>`;
+    return;
+  }
+  linMonth = chosen.month;
+  const { plan } = chosen;
+  slots = plan.rows.filter(r => r.code).map(r => r.code);
+
+  const months = intakes.map(x => `<button type="button" class="lin-pick" role="radio" data-key="m${x.month}"
+      aria-checked="${x === chosen}"${x.open ? '' : ' disabled'} onclick="pickLinearMonth(${x.month})">
+      <b>${linMonthName(x.month)}</b><small>${x.open ? `Enrol by ${linShort(x.plan.enrolBy)}` : 'Closed'}</small></button>`).join('');
+
+  const choice = swaps.map(([from, to]) => `
+    <h3 class="lin-label" id="linChoiceLabel">Choose one course</h3>
+    <div class="lin-choice" role="radiogroup" aria-labelledby="linChoiceLabel">
+      ${[[from, false], [to, true]].map(([c, v]) => `<button type="button" class="lin-pick" role="radio" data-key="s${v}"
+        aria-checked="${linSwap === v}" onclick="pickLinearSwap(${v})"><b>${c}</b><small>${COURSES[c].n}</small></button>`).join('')}
+    </div>
+    <p class="lin-help">Some engineering schools ask for Chemistry. Check your target university first.</p>`).join('');
+
+  const shared = LINEAR.slots.map(x => x.code);
+  const cards = plan.rows.map(row => {
+    const kind = row.type !== 'class' ? row.type : shared.includes(row.code) ? 'shared' : 'path';
+    const tag = { extra:'Extra class', prep:'Prep month', shared:'Shared class', path:'Pathway course' }[kind];
+    const dates = `<span class="lin-date">${linShort(row.start)} – ${linDate(row.end)}</span>`;
+    return `<li class="lin-card is-${kind}"><span class="lin-tag">${tag}</span>` + (kind === 'prep'
+      ? `<span class="lin-name">Free month for IELTS and entrance exam preparation.</span>${dates}`
+      : `<span class="lin-code">${row.code}</span><span class="lin-name">${COURSES[row.code].n}</span>${dates}
+         <span class="lin-exam">Exam: ${linDate(row.exam, { weekday:'short', day:'numeric', month:'short' })}</span>`) +
+      (LINEAR.blockNotes[row.start] && kind !== 'prep' ? `<span class="lin-extra-note">${LINEAR.blockNotes[row.start]}</span>` : '') + '</li>';
+  }).join('');
+
+  const slug = `linear-${id}${linSwap ? '-' + swaps[0][1].toLowerCase() : ''}-${LINEAR.intakeYear}-${String(chosen.month + 1).padStart(2, '0')}`;
+  panel.innerHTML = `
+    <h3 class="lin-label" id="linMonthLabel">Start month in ${LINEAR.intakeYear}</h3>
+    <div class="lin-months" role="radiogroup" aria-labelledby="linMonthLabel">${months}</div>
+    ${choice}
+    <dl class="lin-summary">
+      <div><dt>Enrol by</dt><dd>${linDate(plan.enrolBy)}</dd></div>
+      <div><dt>First class</dt><dd>${linDate(plan.firstClass)}</dd></div>
+      <div><dt>Last class</dt><dd>${linDate(plan.lastClass)}</dd></div>
+      <div><dt>Final marks expected by</dt><dd>${linDate(plan.marksBy)}</dd></div>
+    </dl>
+    <ol class="lin-table">${cards}</ol>
+    <ul class="lin-notes">
+      <li>Classes are online. Final exams are taken in person at arranged exam centres.</li>
+      <li>Grade 12 courses expect the matching Grade 11 course or its equivalent. Admissions confirms this from your earlier studies.${slots.includes('ICS4U') ? ' You can join ICS4U without Grade 11 Computer Science (ICS3U).' : ''}</li>
+      <li>Dates may change for public holidays.</li>
+    </ul>
+    <div class="builder-actions">
+      <button type="button" class="btn btn-primary" onclick="showResults()">🔓 Show Unlocked Pathways</button>
+      <a class="btn btn-ghost" href="apply.html?program=ossd&amp;plan=${slug}" target="_blank" rel="noopener">Pre-Register with This Plan</a>
+    </div>`;
+  if (focused) panel.querySelector(`[data-key="${focused}"]`)?.focus({ preventScroll:true });
+}
+
+function pickLinearMonth(m) { linMonth = m; document.getElementById('results').classList.remove('show'); renderLinear(); }
+function pickLinearSwap(v) { linSwap = v; document.getElementById('results').classList.remove('show'); renderLinear(); }
 
 /* ════════ POOL ════════ */
 function renderPool() {
