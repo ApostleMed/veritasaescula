@@ -2201,8 +2201,13 @@ function renderPool() {
   const used = slots.filter(Boolean);
   const inStream = new Set(currentStream.picks.flat());
 
+  // Grade 11 finishers may still be asked for Grade 11 English; Grade 9 and 10 finishers see it below
+  const eng11 = prior >= 11 ? `<div class="choice-group prereq-group">
+      <span class="choice-group-label">Add if you still need Grade 11 English</span>
+      ${chipHTML('ENG3U', used, 'Grade 11 · take before ENG4U')}
+    </div>` : '';
   let html = currentStream.picks.map(group => {
-    if (group.length === 1) return chipHTML(group[0], used, 'Required');
+    if (group.length === 1) return chipHTML(group[0], used, 'Required') + (group[0] === 'ENG4U' ? eng11 : '');
     const n = group.filter(c => used.includes(c)).length;
     return `<div class="choice-group">
         <span class="choice-group-label">${n ? `✓ ${n} of ${group.length} chosen` : 'Pick one or more'}</span>
@@ -2211,7 +2216,7 @@ function renderPool() {
   }).join('');
 
   // Grade 10 and 11 courses the student still needs before their Grade 12 courses
-  const prereqShown = [];
+  const prereqShown = eng11 ? ['ENG3U'] : [];
   if (prior <= 10) {
     const target = [...new Set([...currentStream.picks.flat(), ...used])];
     const needFor = {};                                   // prerequisite → courses that need it
@@ -2464,8 +2469,28 @@ function onPointerUp() {
 /* tap-to-place: fills the first empty slot */
 function quickPlace(code) {
   if (slots.includes(code)) return;
+  if (code === 'ENG3U') return placeEng11();
   const idx = slots.findIndex(s => s === null);
   if (idx !== -1) place(code, idx);
+}
+
+/* ENG3U goes in a term before ENG4U, adding a term when the plan is full */
+function placeEng11() {
+  const eng12 = slots.indexOf('ENG4U'), term = Math.floor(eng12 / 4);
+  const free = from => {
+    const i = slots.indexOf(null, from);
+    if (i !== -1) return i;
+    slots.push(null, null, null, null);
+    return slots.length - 4;
+  };
+  const first = slots.indexOf(null);
+  if (eng12 === -1) slots[free(0)] = 'ENG3U';
+  else if (first !== -1 && first < term * 4) slots[first] = 'ENG3U';
+  else {                                                        // take ENG4U's place and move ENG4U later
+    slots[free((term + 1) * 4)] = 'ENG4U';
+    slots[eng12] = 'ENG3U';
+  }
+  renderPool(); renderSlots(); updateProgress();
 }
 
 function place(code, idx, fromSlot = null) {
@@ -2536,8 +2561,12 @@ function updateProgress() {
   // prerequisites must be in the plan, in an earlier term
   chosen.forEach(code => {
     const alts = PREREQ[code];
-    if (!alts || !needsPrereq(alts)) return;
+    if (!alts) return;
     const have = alts.find(a => chosen.includes(a));
+    if (!needsPrereq(alts)) {                                   // optional for this student, but order still matters
+      if (have && blockOf(have) >= blockOf(code)) advice.push(`Put <strong>${have}</strong> in an earlier term than <strong>${code}</strong>`);
+      return;
+    }
     if (!have) blockers.push(`<strong>${code}</strong> needs ${alts.map(a => `<strong>${a}</strong>`).join(' or ')} first`);
     else if (blockOf(have) >= blockOf(code)) blockers.push(`Put <strong>${have}</strong> in an earlier term than <strong>${code}</strong>`);
   });
@@ -2598,6 +2627,7 @@ function autoFill() {
 
   // add the Grade 10 and 11 courses each pick still needs, prerequisites first
   const plan = prior <= 9 ? [...GR10_CORE] : [];
+  if (prior >= 11 && slots.includes('ENG3U')) plan.push('ENG3U');   // keep it if the student added it
   const visit = c => {
     const alts = PREREQ[c];
     if (alts && needsPrereq(alts)) visit(alts.find(a => plan.includes(a)) || alts[0]);
@@ -2639,7 +2669,7 @@ function schedule(list, cap) {
   return out;
 }
 function resetBuilder() {
-  slots = new Array(slots.length).fill(null);
+  slots = new Array(slotCount()).fill(null);
   document.getElementById('results').classList.remove('show');
   renderPool(); renderSlots(); updateProgress();
 }
